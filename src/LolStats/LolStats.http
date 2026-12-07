@@ -1,0 +1,6 @@
+@LolStats_HostAddress = http://localhost:5248
+
+GET {{LolStats_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
