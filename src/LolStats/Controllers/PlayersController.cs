@@ -16,7 +16,7 @@ public class PlayersController : ControllerBase
         _riotApiClient = riotApiClient;
     }
 
-    [HttpGet("{gamename}/{tagLine")]
+    [HttpGet("{gameName}/{tagLine}")]
     public async Task<ActionResult<AccountDto>> GetAccount(string gameName, string tagLine)
     {
         var account = await _riotApiClient.GetAccountAsync(gameName, tagLine);

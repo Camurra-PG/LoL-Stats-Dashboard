@@ -1,6 +1,8 @@
 @LolStats_HostAddress = http://localhost:5248
 
-GET {{LolStats_HostAddress}}/weatherforecast/
+GET {{LolStats_HostAddress}}/api/players/Camurra/EUW
 Accept: application/json
 
 ###
+GET {{LolStats_HostAddress}}/api/players/GibtsNichtXYZ123/EUW
+Accept: application/json
