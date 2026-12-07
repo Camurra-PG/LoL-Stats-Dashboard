@@ -12,7 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Clients\" />
     <Folder Include="Controllers\" />
   </ItemGroup>
 

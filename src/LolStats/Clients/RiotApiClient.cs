@@ -1,0 +1,37 @@
+﻿using System.Net;
+using LolStats.DTOs;
+
+namespace LolStats.Clients;
+
+public class RiotApiClient
+{
+    
+    private readonly HttpClient _httpClient;
+    
+    public RiotApiClient(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+    
+    public async Task<AccountDto?> GetAccountAsync(string gameName, string tagLine)
+    {
+        var escapedName = Uri.EscapeDataString(gameName);
+        var escapedTag = Uri.EscapeDataString(tagLine);
+        var url = $"riot/account/v1/accounts/by-riot-id/{escapedName}/{escapedTag}";
+
+        var response = await _httpClient.GetAsync(url);
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+        
+        return await response.Content.ReadFromJsonAsync<AccountDto>();
+        
+
+
+    }
+    
+}
