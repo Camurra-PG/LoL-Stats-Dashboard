@@ -1,5 +1,7 @@
 using System.Reflection.Metadata.Ecma335;
 using LolStats.Clients;
+using LolStats.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +17,12 @@ builder.Services.AddHttpClient<RiotApiClient>(client =>
     client.BaseAddress = new Uri("https://europe.api.riotgames.com/");
     client.DefaultRequestHeaders.Add("X-Riot-Token", riotApiKey);
 });
+
+builder.Services.AddDbContext<LolStatsDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("LolStats")));
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
