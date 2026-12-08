@@ -11,3 +11,8 @@ Accept: application/json
 
 GET {{LolStats_HostAddress}}/api/players/Camurra/EUW/matches?count=10
 Accept: applications/json
+
+###
+
+GET {{LolStats_HostAddress}}/api/matches/EUW1_8069260233
+Accept: applications/json
