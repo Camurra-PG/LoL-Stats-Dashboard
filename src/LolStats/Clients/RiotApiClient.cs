@@ -43,5 +43,19 @@ public class RiotApiClient
         return await response.Content.ReadFromJsonAsync<List<string>>() ?? [];
 
     }
+
+    public async Task<MatchDto?> GetMatchAsync(string matchId)
+    {
+        var url = $"lol/match/v5/matches/{matchId}";
+        var response = await _httpClient.GetAsync(url);
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+        
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<MatchDto>();
+    }
     
 }
