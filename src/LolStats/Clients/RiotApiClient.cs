@@ -29,8 +29,18 @@ public class RiotApiClient
         response.EnsureSuccessStatusCode();
         
         return await response.Content.ReadFromJsonAsync<AccountDto>();
-        
 
+
+    }
+
+    public async Task<List<String>> GetMatchIdsAsync(string puuid, int count)
+    {
+        var url = $"lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count={count}";
+        var response = await _httpClient.GetAsync(url);
+
+        
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<string>>() ?? [];
 
     }
     
