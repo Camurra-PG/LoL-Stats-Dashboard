@@ -6,3 +6,8 @@ Accept: application/json
 ###
 GET {{LolStats_HostAddress}}/api/players/GibtsNichtXYZ123/EUW
 Accept: application/json
+
+###
+
+GET {{LolStats_HostAddress}}/api/players/Camurra/EUW/matches?count=10
+Accept: applications/json
