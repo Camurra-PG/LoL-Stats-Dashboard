@@ -33,7 +33,7 @@ public class RiotApiClient
 
     }
 
-    public async Task<List<String>> GetMatchIdsAsync(string puuid, int count)
+    public async Task<List<string>> GetMatchIdsAsync(string puuid, int count)
     {
         var url = $"lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count={count}";
         var response = await _httpClient.GetAsync(url);
