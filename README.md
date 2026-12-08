@@ -127,13 +127,17 @@ src/LolStats/
 
 ## Roadmap
 
-- [x] **Stage 1** – Project setup, Riot account lookup
-- [x] **Stage 2a** – Fetch match IDs
-- [x] **Stage 2b** – Fetch match details
-- [ ] **Stage 2c** – Cache matches in the database *(schema done, service in progress)*
-- [ ] **Stage 3** – Statistics service (winrate, KDA, CS/min, per champion)
-- [ ] **Stage 4** – Frontend dashboard (HTML, CSS, JavaScript)
-- [ ] **Stage 5** – Charts, matchup statistics, rate-limit handling, unit tests
+| Status | Stage | Description |
+|:---:|---|---|
+| ✅ | **Stage 1** | Project setup, Riot account lookup |
+| ✅ | **Stage 2a** | Fetch match IDs |
+| ✅ | **Stage 2b** | Fetch match details |
+| 🚧 | **Stage 2c** | Cache matches in the database *(schema done, service in progress)* |
+| ⬜ | **Stage 3** | Statistics service (winrate, KDA, CS/min, per champion) |
+| ⬜ | **Stage 4** | Frontend dashboard (HTML, CSS, JavaScript) |
+| ⬜ | **Stage 5** | Charts, matchup statistics, rate-limit handling, unit tests |
+
+✅ done · 🚧 in progress · ⬜ planned
 
 ---
 
