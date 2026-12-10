@@ -72,6 +72,7 @@ public class MatchService
                 continue;
             }
             var match = MapToEntity(dto);
+            _db.Matches.Add(match);
 
             
         }
