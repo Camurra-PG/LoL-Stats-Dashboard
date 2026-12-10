@@ -23,6 +23,7 @@ builder.Services.AddDbContext<LolStatsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("LolStats")));
 
 builder.Services.AddScoped<MatchService>();
+builder.Services.AddScoped<PlayerStatsService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
