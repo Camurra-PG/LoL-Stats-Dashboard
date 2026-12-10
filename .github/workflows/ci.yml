@@ -1,0 +1,41 @@
+name: CI
+
+# Wann läuft die Pipeline?
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Den Code aus dem Repository auschecken
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # 2. Das .NET 10 SDK installieren
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # 3. NuGet-Pakete herunterladen
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # 4. Das Projekt kompilieren
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      # 5. Auf Pakete mit bekannten Sicherheitslücken prüfen
+      - name: Check for vulnerable packages
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -q -E "has the following vulnerable packages|liegen die folgenden anfälligen Pakete vor" vulnerable.txt; then
+            echo "::error::Vulnerable packages found"
+            exit 1
+          fi
