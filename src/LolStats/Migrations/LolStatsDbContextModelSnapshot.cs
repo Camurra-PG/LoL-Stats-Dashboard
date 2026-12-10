@@ -65,7 +65,7 @@ namespace LolStats.Migrations
                     b.Property<int>("NeutralMinionsKilled")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("PuuId")
+                    b.Property<string>("Puuid")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

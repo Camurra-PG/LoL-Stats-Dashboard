@@ -5,7 +5,7 @@
         string RiotIdGameName, 
         string RiotIdTagline, 
         string ChampionName, 
-        string Teamposition,
+        string TeamPosition,
         int TeamId, 
         int Kills, 
         int Deaths, 

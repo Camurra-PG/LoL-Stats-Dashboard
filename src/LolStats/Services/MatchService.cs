@@ -31,11 +31,11 @@ public class MatchService
         {
             var participant = new Participant
             {
-                PuuId = p.Puuid,
+                Puuid = p.Puuid,
                 RiotIdGameName = p.RiotIdGameName,
                 RiotIdTagline = p.RiotIdTagline,
                 ChampionName = p.ChampionName,
-                TeamPosition = p.Teamposition,
+                TeamPosition = p.TeamPosition,
                 TeamId = p.TeamId,
                 Kills = p.Kills,
                 Deaths = p.Deaths,

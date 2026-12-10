@@ -1,11 +1,11 @@
 @LolStats_HostAddress = http://localhost:5248
 
 GET {{LolStats_HostAddress}}/api/players/Camurra/EUW
-Accept: application/json
+Accept: applications/json
 
 ###
 GET {{LolStats_HostAddress}}/api/players/GibtsNichtXYZ123/EUW
-Accept: application/json
+Accept: applications/json
 
 ###
 
@@ -19,4 +19,4 @@ Accept: applications/json
 
 ###
 GET {{LolStats_HostAddress}}/api/players/Camurra/EUW/history?count=5
-Accept: application/json
+Accept: applications/json

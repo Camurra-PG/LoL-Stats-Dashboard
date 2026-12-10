@@ -5,7 +5,7 @@ public class Participant
     public int Id { get; set; }
     public string MatchId { get; set; } = string.Empty;
     
-    public string PuuId { get; set; } = string.Empty;
+    public string Puuid { get; set; } = string.Empty;
     public string RiotIdGameName { get; set; } =  string.Empty;
     public string RiotIdTagline { get; set; } = string.Empty;
     public string ChampionName { get; set; } = string.Empty;

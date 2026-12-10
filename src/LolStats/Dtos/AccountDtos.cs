@@ -1,4 +1,4 @@
 ﻿namespace LolStats.DTOs;
 
-    public record AccountDto(string puuid, string gamename, string tagline);
+    public record AccountDto(string Puuid, string GameName, string TagLine);
 
