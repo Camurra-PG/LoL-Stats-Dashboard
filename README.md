@@ -15,9 +15,9 @@ This is a learning project built to practice **C# / ASP.NET Core**, **object-ori
 - Fetch a player's most recent match IDs
 - Fetch the details of a single match, reduced to the relevant fields
 - Database schema for matches and participants (EF Core + SQLite)
+- Cache matches in the database and only request new ones from Riot
 
 **Planned**
-- Cache matches in the database and only request new ones from Riot
 - Statistics: winrate, KDA, CS per minute, performance per champion and role
 - Frontend dashboard with charts
 
