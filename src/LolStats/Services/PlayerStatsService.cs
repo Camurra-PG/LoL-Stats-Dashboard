@@ -82,25 +82,25 @@ public class PlayerStatsService
         double totalMinutes = matches.Sum(m => m.GameDuration) / 60.0;
 
         double winRate = (double) wins / games * 100;
-        double kda = (double)(totalKills + totalAssists) / Math.Max(totalAssists, 1);
+        double kda = (double)(totalKills + totalAssists) / Math.Max(totalDeaths, 1);
         double csPerMinute = totalCs / totalMinutes;
 
         double avgKills = (double) totalKills / games;
         double avgDeaths = (double) totalDeaths / games;
-        double avgAssits = (double) totalAssists / games;
+        double avgAssists = (double) totalAssists / games;
 
         return new PlayerStatsDto(
-            account.GameName,
-            account.TagLine,
-            totalKills,
-            totalDeaths,
-            totalAssists,
-            totalCs,
-            totalMinutes,
-            winRate,
-            kda,
-            csPerMinute,
-            avgKills);
+            GameName: account.GameName,
+            TagLine: account.TagLine,
+            Games: games,
+            Wins: wins,
+            Losses: losses,
+            Winrate: winRate,
+            AvgKills: avgKills,
+            AvgDeaths: avgDeaths,
+            AvgAssists: avgAssists,
+            Kda: kda,
+            AvgCsPerMinute: csPerMinute);
     }
     
     
