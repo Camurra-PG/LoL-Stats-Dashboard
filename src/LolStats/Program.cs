@@ -1,6 +1,7 @@
 using System.Reflection.Metadata.Ecma335;
 using LolStats.Clients;
 using LolStats.Data;
+using LolStats.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,8 @@ builder.Services.AddHttpClient<RiotApiClient>(client =>
 
 builder.Services.AddDbContext<LolStatsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("LolStats")));
+
+builder.Services.AddScoped<MatchService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
