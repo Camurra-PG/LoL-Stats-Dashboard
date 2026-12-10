@@ -62,5 +62,47 @@ public class PlayerStatsService
 
         );
     }
+
+    public async Task<PlayerStatsDto> GetPlayerStatsAsync(AccountDto account, int count)
+    {
+        var matches = await GetPlayerMatchesAsync(account, count);
+
+        if (matches.Count == 0)
+        {
+            return new PlayerStatsDto(account.GameName, account.TagLine, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+        int games = matches.Count;
+        int wins = matches.Count(m => m.Win);
+        int losses = games - wins;
+        int totalKills = matches.Sum(m => m.Kills);
+        int totalDeaths = matches.Sum(m => m.Deaths);
+        int totalAssists = matches.Sum(m => m.Assists);
+        
+        int totalCs = matches.Sum(m => m.Cs);
+        double totalMinutes = matches.Sum(m => m.GameDuration) / 60.0;
+
+        double winRate = (double) wins / games * 100;
+        double kda = (double)(totalKills + totalAssists) / Math.Max(totalAssists, 1);
+        double csPerMinute = totalCs / totalMinutes;
+
+        double avgKills = (double) totalKills / games;
+        double avgDeaths = (double) totalDeaths / games;
+        double avgAssits = (double) totalAssists / games;
+
+        return new PlayerStatsDto(
+            account.GameName,
+            account.TagLine,
+            totalKills,
+            totalDeaths,
+            totalAssists,
+            totalCs,
+            totalMinutes,
+            winRate,
+            kda,
+            csPerMinute,
+            avgKills);
+    }
+    
+    
     
 }
