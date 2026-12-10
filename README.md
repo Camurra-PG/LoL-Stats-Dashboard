@@ -133,7 +133,7 @@ src/LolStats/
 | ✅ | **Stage 2a** | Fetch match IDs |
 | ✅ | **Stage 2b** | Fetch match details |
 | ✅ | **Stage 2c** | Cache matches in the database *(schema done, service in progress)* |
-| ⬜ | **Stage 3** | Statistics service (winrate, KDA, CS/min, per champion) |
+| 🚧 | **Stage 3** | Statistics service (winrate, KDA, CS/min, per champion) |
 | ⬜ | **Stage 4** | Frontend dashboard (HTML, CSS, JavaScript) |
 | ⬜ | **Stage 5** | Charts, matchup statistics, rate-limit handling, unit tests |
 
