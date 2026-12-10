@@ -12,12 +12,12 @@ public class PlayersController : ControllerBase
 {
     
     private readonly RiotApiClient _riotApiClient;
-    private readonly MatchService _matchService;
+    private readonly PlayerStatsService _playerStatsService;
 
-    public PlayersController(RiotApiClient riotApiClient, MatchService matchService)
+    public PlayersController(RiotApiClient riotApiClient, PlayerStatsService playerStatsService)
     {
         _riotApiClient = riotApiClient;
-        _matchService = matchService;
+        _playerStatsService = playerStatsService;
         
     }
 
@@ -48,7 +48,7 @@ public class PlayersController : ControllerBase
     }
 
     [HttpGet("{gameName}/{tagLine}/history")]
-    public async Task<ActionResult<List<Match>>> GetMatchHistory(string gameName, string tagLine, int count = 5)
+    public async Task<ActionResult<List<PlayerMatchDto>>> GetMatchHistory(string gameName, string tagLine, int count = 5)
     {
         var account = await _riotApiClient.GetAccountAsync(gameName, tagLine);
 
@@ -57,7 +57,7 @@ public class PlayersController : ControllerBase
             return NotFound();
         }
         
-        var matches = await _matchService.GetRecentMatchesAsync(account.Puuid, count);
+        var matches = await _playerStatsService.GetPlayerMatchesAsync(account, count);
         return Ok(matches);
     }
     

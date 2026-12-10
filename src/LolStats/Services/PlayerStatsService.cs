@@ -41,8 +41,8 @@ public class PlayerStatsService
     private static PlayerMatchDto ToPlayerMatchDto(Match match, Participant me)
     {
         int cs = me.NeutralMinionsKilled + me.TotalMinionsKilled;
-        double csPerMinute = (double) cs / (match.GameDuration / 60.0);
-        double kda = (double)(me.Kills + me.Assists) / Math.Max(me.Deaths, 1);
+        double csPerMinute = Math.Round((double) cs / (match.GameDuration / 60.0), 2);
+        double kda = Math.Round((double)(me.Kills + me.Assists) / Math.Max(me.Deaths, 1), 2);
 
         return new PlayerMatchDto(
             match.MatchId,
