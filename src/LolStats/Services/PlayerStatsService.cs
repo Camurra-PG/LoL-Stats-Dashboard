@@ -69,7 +69,7 @@ public class PlayerStatsService
 
         if (matches.Count == 0)
         {
-            return new PlayerStatsDto(account.GameName, account.TagLine, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            return new PlayerStatsDto(account.GameName, account.TagLine, 0, 0, 0, 0, 0, 0, 0, 0, 0,[]);
         }
         int games = matches.Count;
         int wins = matches.Count(m => m.Win);
@@ -88,6 +88,12 @@ public class PlayerStatsService
         double avgKills = (double) totalKills / games;
         double avgDeaths = (double) totalDeaths / games;
         double avgAssists = (double) totalAssists / games;
+        
+        var champions = matches
+            .GroupBy(m => m.ChampionName)
+            .Select(group => ToChampionStats(group.Key, group.ToList()))
+            .OrderByDescending(c  => c.Games)
+            .ToList();
 
         return new PlayerStatsDto(
             GameName: account.GameName,
@@ -100,8 +106,30 @@ public class PlayerStatsService
             AvgDeaths: avgDeaths,
             AvgAssists: avgAssists,
             Kda: Math.Round(kda, 2),
-            AvgCsPerMinute: Math.Round(csPerMinute,2));
+            AvgCsPerMinute: Math.Round(csPerMinute,2),
+            Champions: champions);
     }
+
+    private static ChampionStatsDto ToChampionStats(string championName, List<PlayerMatchDto> matches)
+    {
+        int games = matches.Count;                 
+        int wins = matches.Count(m => m.Win);       
+        int losses = games - wins;
+        int totalKills = matches.Sum(m => m.Kills);
+        int totalDeaths = matches.Sum(m => m.Deaths);
+        int totalAssists = matches.Sum(m => m.Assists);
+        
+        int totalCs = matches.Sum(m => m.Cs);
+        double kda = (double)(totalKills + totalAssists) / Math.Max(totalDeaths, 1);
+        double totalMinutes = matches.Sum(m => m.GameDuration) / 60.0;
+        
+        double winRate = (double) wins / games * 100;
+        double csPerMinute = totalCs / totalMinutes;
+
+        return new ChampionStatsDto(championName, games, wins, losses, Math.Round(winRate, 2), Math.Round(kda, 2), Math.Round(csPerMinute,2));
+       
+    }
+
     
     
     

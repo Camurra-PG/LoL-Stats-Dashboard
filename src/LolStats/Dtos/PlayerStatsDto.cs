@@ -12,4 +12,5 @@ public record PlayerStatsDto
     double AvgDeaths,
     double AvgAssists,
     double Kda,
-    double AvgCsPerMinute);
+    double AvgCsPerMinute,
+    List<ChampionStatsDto> Champions);
