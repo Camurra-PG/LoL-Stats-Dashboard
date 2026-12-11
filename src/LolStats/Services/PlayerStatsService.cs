@@ -99,8 +99,8 @@ public class PlayerStatsService
             AvgKills: avgKills,
             AvgDeaths: avgDeaths,
             AvgAssists: avgAssists,
-            Kda: kda,
-            AvgCsPerMinute: csPerMinute);
+            Kda: Math.Round(kda, 2),
+            AvgCsPerMinute: Math.Round(csPerMinute,2));
     }
     
     
