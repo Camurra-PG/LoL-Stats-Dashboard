@@ -60,6 +60,19 @@ public class PlayersController : ControllerBase
         var matches = await _playerStatsService.GetPlayerMatchesAsync(account, count);
         return Ok(matches);
     }
+
+    [HttpGet("{gameName}/{tagLine}/stats")]
+    public async Task<ActionResult<PlayerStatsDto>> GetPlayerStats(string gameName, string tagLine, int count = 5)
+    {
+        var account = await _riotApiClient.GetAccountAsync(gameName, tagLine);
+
+        if (account == null)
+        {
+            return NotFound();
+        }
+        var stats = await _playerStatsService.GetPlayerStatsAsync(account, count);
+        return Ok(stats);
+    }
     
     
 }
