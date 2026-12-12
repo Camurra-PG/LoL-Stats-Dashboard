@@ -5,12 +5,50 @@ namespace LolStats.Services;
 
 public class PlayerStatsService
 {
-    
     private readonly MatchService _matchService;
 
     public PlayerStatsService(MatchService matchService)
     {
         _matchService = matchService;
+    }
+
+    private record StatsSummary(
+        int Games,
+        int Wins,
+        int Losses,
+        double Winrate,
+        double AvgKills,
+        double AvgDeaths,
+        double AvgAssists,
+        double Kda,
+        double CsPerMinute);
+
+    private static StatsSummary CalculateSummary(List<PlayerMatchDto> matches)
+    {
+        int games = matches.Count;
+
+        if (games == 0)
+        {
+            return new StatsSummary(0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+
+        int wins = matches.Count(m => m.Win);
+        int totalKills = matches.Sum(m => m.Kills);
+        int totalDeaths = matches.Sum(m => m.Deaths);
+        int totalAssists = matches.Sum(m => m.Assists);
+        int totalCs = matches.Sum(m => m.Cs);
+        double totalMinutes = matches.Sum(m => m.GameDuration) / 60.0;
+
+        return new StatsSummary(
+            Games: games,
+            Wins: wins,
+            Losses: games - wins,
+            Winrate: Math.Round((double)wins / games * 100, 2),
+            AvgKills: Math.Round((double)totalKills / games, 2),
+            AvgDeaths: Math.Round((double)totalDeaths / games, 2),
+            AvgAssists: Math.Round((double)totalAssists / games, 2),
+            Kda: Math.Round((double)(totalKills + totalAssists) / Math.Max(totalDeaths, 1), 2),
+            CsPerMinute: Math.Round(totalCs / totalMinutes, 2));
     }
 
     public async Task<List<PlayerMatchDto>> GetPlayerMatchesAsync(AccountDto account, int count)
@@ -25,6 +63,7 @@ public class PlayerStatsService
             {
                 continue;
             }
+
             result.Add(ToPlayerMatchDto(match, me));
         }
 
@@ -41,7 +80,7 @@ public class PlayerStatsService
     private static PlayerMatchDto ToPlayerMatchDto(Match match, Participant me)
     {
         int cs = me.NeutralMinionsKilled + me.TotalMinionsKilled;
-        double csPerMinute = Math.Round((double) cs / (match.GameDuration / 60.0), 2);
+        double csPerMinute = Math.Round((double)cs / (match.GameDuration / 60.0), 2);
         double kda = Math.Round((double)(me.Kills + me.Assists) / Math.Max(me.Deaths, 1), 2);
 
         return new PlayerMatchDto(
@@ -56,10 +95,8 @@ public class PlayerStatsService
             me.Assists,
             me.Win,
             cs,
-            csPerMinute, 
+            csPerMinute,
             kda
-
-
         );
     }
 
@@ -67,70 +104,41 @@ public class PlayerStatsService
     {
         var matches = await GetPlayerMatchesAsync(account, count);
 
-        if (matches.Count == 0)
-        {
-            return new PlayerStatsDto(account.GameName, account.TagLine, 0, 0, 0, 0, 0, 0, 0, 0, 0,[]);
-        }
-        int games = matches.Count;
-        int wins = matches.Count(m => m.Win);
-        int losses = games - wins;
-        int totalKills = matches.Sum(m => m.Kills);
-        int totalDeaths = matches.Sum(m => m.Deaths);
-        int totalAssists = matches.Sum(m => m.Assists);
-        
-        int totalCs = matches.Sum(m => m.Cs);
-        double totalMinutes = matches.Sum(m => m.GameDuration) / 60.0;
+        var summary = CalculateSummary(matches);
 
-        double winRate = (double) wins / games * 100;
-        double kda = (double)(totalKills + totalAssists) / Math.Max(totalDeaths, 1);
-        double csPerMinute = totalCs / totalMinutes;
-
-        double avgKills = (double) totalKills / games;
-        double avgDeaths = (double) totalDeaths / games;
-        double avgAssists = (double) totalAssists / games;
-        
         var champions = matches
             .GroupBy(m => m.ChampionName)
             .Select(group => ToChampionStats(group.Key, group.ToList()))
-            .OrderByDescending(c  => c.Games)
+            .OrderByDescending(c => c.Games)
             .ToList();
 
         return new PlayerStatsDto(
             GameName: account.GameName,
             TagLine: account.TagLine,
-            Games: games,
-            Wins: wins,
-            Losses: losses,
-            Winrate: winRate,
-            AvgKills: avgKills,
-            AvgDeaths: avgDeaths,
-            AvgAssists: avgAssists,
-            Kda: Math.Round(kda, 2),
-            AvgCsPerMinute: Math.Round(csPerMinute,2),
+            Games: summary.Games,
+            Wins: summary.Wins,
+            Losses: summary.Losses,
+            Winrate: summary.Winrate,
+            AvgKills: summary.AvgKills,
+            AvgDeaths: summary.AvgDeaths,
+            AvgAssists: summary.AvgAssists,
+            Kda: summary.Kda,
+            AvgCsPerMinute: summary.CsPerMinute,
             Champions: champions);
     }
 
     private static ChampionStatsDto ToChampionStats(string championName, List<PlayerMatchDto> matches)
     {
-        int games = matches.Count;                 
-        int wins = matches.Count(m => m.Win);       
-        int losses = games - wins;
-        int totalKills = matches.Sum(m => m.Kills);
-        int totalDeaths = matches.Sum(m => m.Deaths);
-        int totalAssists = matches.Sum(m => m.Assists);
-        
-        int totalCs = matches.Sum(m => m.Cs);
-        double kda = (double)(totalKills + totalAssists) / Math.Max(totalDeaths, 1);
-        double totalMinutes = matches.Sum(m => m.GameDuration) / 60.0;
-        
-        double winRate = (double) wins / games * 100;
-        double csPerMinute = totalCs / totalMinutes;
+        var summary = CalculateSummary(matches);
 
-        return new ChampionStatsDto(championName, games, wins, losses, Math.Round(winRate, 2), Math.Round(kda, 2), Math.Round(csPerMinute,2));
-       
+        return new ChampionStatsDto(
+            ChampionName: championName,
+            Games: summary.Games,
+            Wins: summary.Wins,
+            Losses: summary.Losses,
+            Winrate: summary.Winrate,
+            Kda: summary.Kda,
+            CsPerMinute: summary.CsPerMinute);
+        
     }
-
-    
-    
-    
 }
