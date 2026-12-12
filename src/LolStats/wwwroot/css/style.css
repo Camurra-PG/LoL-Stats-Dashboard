@@ -1,0 +1,145 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body{
+    margin: 0;
+    background: #0e1420;
+    color: #e8ecf3;
+    font-family: 'Inter', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 608px;
+    margin: 0 auto;
+    padding: 64px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    text-align: center;
+}
+.site-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid #1f2a3d;
+}
+.logo{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #e8ecf3;
+    text-decoration: none;
+}
+.logo-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+.region{
+    font-size: 14px;
+    color: #9aa6b8;
+}
+.eyebrow {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #d4b56a;
+}
+h1 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.type_riot_id {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #b4bfd0;
+}
+.search-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: #161e2d;
+    border: 1px solid #26324a;
+    border-radius: 16px;
+    margin-top: 8px;
+    text-align: left;
+}
+.search-form label{
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.riot-id-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.riot-id-row input {
+    height: 48px;
+    padding: 0 16px;
+    font-size: 16px;
+    color: #e8ecf3;
+    background: #0e1420;
+    border: 1px solid #26324a;
+    border-radius: 10px;
+}
+#gameName {
+    flex: 1;
+    min-width: 0;
+}
+#tagLine {
+    width: 110px;
+}
+.riot-id-row input::placeholder {
+    color: #7f8aa0;
+}
+.hashtag {
+    font-size: 20px;
+    font-weight : 600;
+    color: #9aa6b8;
+}
+.search-form button {
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: #d4b56a;
+    color: #141a26;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.search-form button:hover {
+    background: #e6cc8a;
+}
+.hint {
+    margin: 0;
+    font-size: 13px;
+    color: #9aa6b8;
+}
+.site-footer {
+    padding: 20px 32px;
+    border-top: 1px solid #1f2a3d;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #8a96aa;
+    text-align: center;
+}
+.riot-id-row input:focus {
+    outline: 2px solid #d4b56a;
+    outline-offset: 1px;
+}
