@@ -51,9 +51,9 @@ public class PlayerStatsService
             CsPerMinute: Math.Round(totalCs / totalMinutes, 2));
     }
 
-    public async Task<List<PlayerMatchDto>> GetPlayerMatchesAsync(AccountDto account, int count)
+    public async Task<List<PlayerMatchDto>> GetPlayerMatchesAsync(AccountDto account, int count, int? queueId = null)
     {
-        var matches = await _matchService.GetRecentMatchesAsync(account.Puuid, count);
+        var matches = await _matchService.GetRecentMatchesAsync(account.Puuid, count, queueId);
         var result = new List<PlayerMatchDto>();
 
         foreach (var match in matches)
@@ -100,9 +100,9 @@ public class PlayerStatsService
         );
     }
 
-    public async Task<PlayerStatsDto> GetPlayerStatsAsync(AccountDto account, int count)
+    public async Task<PlayerStatsDto> GetPlayerStatsAsync(AccountDto account, int count, int? queueId = null)
     {
-        var matches = await GetPlayerMatchesAsync(account, count);
+        var matches = await GetPlayerMatchesAsync(account, count, queueId);
 
         var summary = CalculateSummary(matches);
 

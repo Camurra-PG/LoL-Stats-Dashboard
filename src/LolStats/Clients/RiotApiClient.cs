@@ -33,16 +33,21 @@ public class RiotApiClient
 
     }
 
-    public async Task<List<string>> GetMatchIdsAsync(string puuid, int count)
+    public async Task<List<string>> GetMatchIdsAsync(string puuid, int count, int? queueId = null)
     {
         var url = $"lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count={count}";
+
+        if (queueId != null)
+        {
+            url += $"&queueId={queueId}";
+        }
         var response = await _httpClient.GetAsync(url);
 
         
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<List<string>>() ?? [];
 
-    }
+    }   
 
     public async Task<MatchDto?> GetMatchAsync(string matchId)
     {

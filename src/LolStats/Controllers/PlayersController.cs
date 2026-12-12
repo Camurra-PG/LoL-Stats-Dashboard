@@ -62,7 +62,7 @@ public class PlayersController : ControllerBase
     }
 
     [HttpGet("{gameName}/{tagLine}/stats")]
-    public async Task<ActionResult<PlayerStatsDto>> GetPlayerStats(string gameName, string tagLine, int count = 5)
+    public async Task<ActionResult<PlayerStatsDto>> GetPlayerStats(string gameName, string tagLine, int count = 5, int? queueId = null)
     {
         var account = await _riotApiClient.GetAccountAsync(gameName, tagLine);
 
@@ -70,7 +70,7 @@ public class PlayersController : ControllerBase
         {
             return NotFound();
         }
-        var stats = await _playerStatsService.GetPlayerStatsAsync(account, count);
+        var stats = await _playerStatsService.GetPlayerStatsAsync(account, count, queueId);
         return Ok(stats);
     }
     

@@ -53,9 +53,9 @@ public class MatchService
         
     }
 
-    public async Task<List<Match>> GetRecentMatchesAsync(string puuid, int count)
+    public async Task<List<Match>> GetRecentMatchesAsync(string puuid, int count, int? queueId = null)
     {
-        var matchIds = await _riotApiClient.GetMatchIdsAsync(puuid, count);
+        var matchIds = await _riotApiClient.GetMatchIdsAsync(puuid, count, queueId);
 
         var existingIds = await _db.Matches
             .Where(m => matchIds.Contains(m.MatchId))
