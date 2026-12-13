@@ -83,7 +83,6 @@ function showStats(stats) {
     document.getElementById("avgKda").textContent = `Ø ${stats.avgKills} / ${stats.avgDeaths} / ${stats.avgAssists}`;
     document.getElementById("csPerMinute").textContent = stats.avgCsPerMinute;
     document.getElementById("games").textContent = stats.games;
-    document.getElementById("stat-sub").textContent = `über alle Spiele`;
     document.getElementById("championCount").textContent = `${count} ${count === 1 ? "Champion" : "Champions"} gespielt`;
     
     const tbody = document.getElementById("championRows");
