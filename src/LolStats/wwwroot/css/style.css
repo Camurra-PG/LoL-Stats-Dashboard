@@ -143,3 +143,33 @@ h1 {
     outline: 2px solid #d4b56a;
     outline-offset: 1px;
 }
+.dashboard {
+    max-width: 1200px;
+    justify-content: flex-start;
+    gap: 32px;
+    text-align: left;
+}
+.player h1{
+    font-size: 40px;
+}
+.player-info {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: #9aa6b8;
+}
+.stat-cards {
+    display: flex;
+    gap : 16px;
+}
+.stat-card {
+    flex: 1 1 300px;
+    padding: 20px;
+    background: #161e2d;
+    border: 1px solid #26324a;
+    border-radius: 14px;
+}
+.stat-label {
+    margin: 0;
+    font-size: 13px;
+    color: #8a96aa;
+}

@@ -3,10 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <title>Lol Stats - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<h1>Dashboard</h1>
 
+<header class="site-header">
+    <a href="/" class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4b56a"
+             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 20h18"></path>
+            <path d="M6 16v-5"></path>
+            <path d="M11 16V6"></path>
+            <path d="M16 16v-8"></path>
+        </svg>
+        <span class="logo-text">LoL Stats</span>
+    </a>
+
+</header>
+
+<main class = "dashboard">
+    <section class = "player">
+        <h1 id = "playername">Lädt...</h1>
+        <p id = "playerInfo" class = "player-info"></p>
+    </section>
+    <section class = "stat-cards">
+        <div class = "stat-card">
+            <p class = "stat-label">Winrate</p>
+            <p id = "winrate" class = "stat-value"></p>
+            <p id = "winsLosses" class = "stat-sub"></p>
+        </div>
+        <div class = "stat-card">
+            <p class = "stat-label">KDA</p>
+            <p id = "kda" class = "stat-value"></p>
+            <p id = "avgkda" class = "stat-sub"></p>
+        </div>
+        <div class = "stat-card">
+            <p class = "stat-label">CS pro Minute</p>
+            <p id = "csPerMinute" class = "stat-value"></p>
+            <p id = "stat-sub" class = "stat-sub"></p>
+        </div>
+        <div class = "stat-card">
+            <p class = "stat-label">Spiele</p>
+            <p id = "games" class = "stat-value"></p>
+            <p id = "championCount" class = "stat-sub"></p>
+        </div>
+    </section>
+    
+    <section>
+        <h2>Champions</h2>
+        <div class="table-box">
+            <table>
+                <thead>
+                <tr>
+                    <th>Champion</th>
+                    <th>Spiele</th>
+                    <th>S / N</th>
+                    <th>Winrate</th>
+                    <th>KDA</th>
+                    <th>CS/Min</th>
+                </tr>
+                </thead>
+                <tbody id = "championRows">
+                
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+    
+    
+    
+</main>
+<footer class = "site-footer">
+    Lol Stats isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games.
+
+</footer>
 
 
 <script src="js/dashboard.js"></script>
