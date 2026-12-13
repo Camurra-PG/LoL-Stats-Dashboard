@@ -6,17 +6,33 @@ const tagLine = params.get("tagLine");
 console.log("Name:", gameName);
 console.log("Tag:", tagLine);
 
-async function loadHistory() {
-    const url = `api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}/history?count=10`;
-    const response = await fetch(url);
+const baseUrl = `/api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`;
+const count = 10;
 
+async function fetch_json (path) {
+    const url = baseUrl + path;
+    const response = await fetch(url);
+    
     if (!response.ok) {
+        console.error("Fehler beim Laden: ", response.status);
+        return null;
+    }
+    return await response.json();
+}
+
+async function loadHistory() {
+    const matches = await fetch_json(`/history?count=${count}`);
+
+    if (matches === null) {
         return;
     }
+    showHistory(matches);
     
-    const matches = await response.json();
-    const list = document.getElementById("matchList")
     
+}
+function showHistory(matches) {
+    const list = document.getElementById("matchList");
+
     for (const match of matches) {
         const row = document.createElement("div");
         row.className = "match-row";
@@ -28,7 +44,7 @@ async function loadHistory() {
         const minutes = Math.floor(match.gameDuration / 60);
         const seconds = match.gameDuration % 60;
         const duration = `${minutes}:${String(seconds).padStart(2, "0")}`;
-        
+
         addSpan(row, "match-result", match.win ? "Sieg" : "Niederlage");
         addSpan(row, "match-champ", match.championName);
         addSpan(row, "match-kda", `${match.kills} / ${match.deaths} / ${match.assists}`);
@@ -36,7 +52,6 @@ async function loadHistory() {
         addSpan(row, "match-meta", duration );
         list.appendChild(row);
     }
-    
 }
 
 function addSpan(row, className, text){
@@ -47,21 +62,14 @@ function addSpan(row, className, text){
 }
 
 async function loadStats() {
-    
-    const url = `api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}/stats?count=10`;
-    
-    const response = await fetch(url);
-    
-    if (response.status === 404) {
+
+    const stats = await fetch_json(`/stats?count=${count}`);
+
+    if (stats === null) {
         document.getElementById("playerName").textContent = "Spieler nicht gefunden";
         return;
     }
     
-    if (!response.ok) {
-        console.error("Fehler beim Laden: ", response.status);
-        return;
-    }
-    const stats = await response.json();
     showStats(stats);
 }
 
