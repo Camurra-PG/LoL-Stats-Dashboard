@@ -174,7 +174,7 @@ src/LolStats/
 | ✅ | **Stage 3b** | Overall statistics (winrate, averages, KDA, CS/min) |
 | ✅ | **Stage 3c** | Statistics per champion |
 | ✅ | **Stage 3d** | Filter by queue (Solo/Duo, Flex, …) |
-| ⬜ | **Stage 4** | Frontend dashboard (HTML, CSS, JavaScript) |
+| 🚧 | **Stage 4** | Frontend dashboard (HTML, CSS, JavaScript) |
 | ⬜ | **Stage 5** | Charts, matchup statistics, rate-limit handling, unit tests, deployment |
 
 ✅ done · 🚧 in progress · ⬜ planned
