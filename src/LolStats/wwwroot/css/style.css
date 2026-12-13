@@ -173,3 +173,45 @@ h1 {
     font-size: 13px;
     color: #8a96aa;
 }
+.stat-value {
+    margin: 8px 0 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+}
+.stat-sub{
+    margin: 0;
+    font-size: 14px;
+    color: #b4bfd0; 
+}
+
+h2{
+    margin: 0 0 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+}
+.table-box{
+    overflow-x: auto;
+    background: #161e2d;
+    border: 1px solid #26324a;
+    border-radius: 14px;
+}
+table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+th,td{
+    padding: 12px 16px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th{
+    font-size : 13px;
+    font-weight: 600;
+    color: #9aa6b8;
+}
+td{
+    border-top: 1px solid #26324a;
+}
