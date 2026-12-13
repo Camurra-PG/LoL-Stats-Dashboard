@@ -6,6 +6,46 @@ const tagLine = params.get("tagLine");
 console.log("Name:", gameName);
 console.log("Tag:", tagLine);
 
+async function loadHistory() {
+    const url = `api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}/history?count=10`;
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        return;
+    }
+    
+    const matches = await response.json();
+    const list = document.getElementById("matchList")
+    
+    for (const match of matches) {
+        const row = document.createElement("div");
+        row.className = "match-row";
+        if (match.win) {
+            row.classList.add("win");
+        } else {
+            row.classList.add("loss");
+        }
+        const minutes = Math.floor(match.gameDuration / 60);
+        const seconds = match.gameDuration % 60;
+        const duration = `${minutes}:${String(seconds).padStart(2, "0")}`;
+        
+        addSpan(row, "match-result", match.win ? "Sieg" : "Niederlage");
+        addSpan(row, "match-champ", match.championName);
+        addSpan(row, "match-kda", `${match.kills} / ${match.deaths} / ${match.assists}`);
+        addSpan(row, "match-meta", `${match.csPerMinute} CS/min` );
+        addSpan(row, "match-meta", duration );
+        list.appendChild(row);
+    }
+    
+}
+
+function addSpan(row, className, text){
+    const span = document.createElement("span");
+    span.className = className;
+    span.textContent = text;
+    row.appendChild(span);
+}
+
 async function loadStats() {
     
     const url = `api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}/stats?count=10`;
@@ -59,3 +99,4 @@ function addCell(row, text) {
     row.appendChild(cell);
 }
 loadStats()
+loadHistory()

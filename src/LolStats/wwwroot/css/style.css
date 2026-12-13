@@ -159,6 +159,7 @@ h1 {
 }
 .stat-cards {
     display: flex;
+    flex-wrap: wrap;
     gap : 16px;
 }
 .stat-card {
@@ -235,7 +236,7 @@ td{
 .match-row.win {
     border-left-color: #4caf7d;
 }
-.match-row.lose {
+.match-row.loss {
     border-left-color: #e05d5d;
 }
 .match-result {
@@ -250,6 +251,14 @@ td{
     font-weight: 600;
 }
 
+.match-kda {
+    width: 110px;
+    text-align: right;
+}
+
 .match-meta {
+    width: 130px;
+    text-align: right;
     color: #9aa6b8;
 }
+
