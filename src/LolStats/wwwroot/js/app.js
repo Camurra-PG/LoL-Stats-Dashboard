@@ -13,6 +13,6 @@ form.addEventListener("submit", (event) => {
         alert("Bitte Spielername und Tag eingeben");
         return;
     }
-    const params = new URLSearchParams({name: gameName, tagLine: tagLine});
+    const params = new URLSearchParams({gameName: gameName, tagLine: tagLine});
     window.location.href = `dashboard.html?${params}`;
 });
