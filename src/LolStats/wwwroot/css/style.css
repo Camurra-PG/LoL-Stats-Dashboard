@@ -215,3 +215,41 @@ th{
 td{
     border-top: 1px solid #26324a;
 }
+
+.match-list{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.match-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 20px;
+    background: #161e2d;
+    border: 1px solid #26324a;
+    border-left: 4px solid #26324a;
+    border-radius: 10px;
+}
+.match-row.win {
+    border-left-color: #4caf7d;
+}
+.match-row.lose {
+    border-left-color: #e05d5d;
+}
+.match-result {
+    width: 100px;
+    font-weight: 600;
+}
+.match-row.win .match-result  { color: #4caf7d; }
+.match-row.loss .match-result { color: #e05d5d; }
+
+.match-champ {
+    flex: 1;
+    font-weight: 600;
+}
+
+.match-meta {
+    color: #9aa6b8;
+}
