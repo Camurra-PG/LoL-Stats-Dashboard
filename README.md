@@ -2,30 +2,37 @@
 
 ![CI](https://github.com/Camurra-PG/LoL-Stats-Dashboard/actions/workflows/ci.yml/badge.svg)
 
-A web application that fetches League of Legends match data from the official Riot Games API, caches it in a local database and turns it into personal statistics such as winrate, KDA, CS per minute and performance per champion.
+A full-stack web application that fetches League of Legends match data from the official Riot Games API, caches it in a local database and turns it into personal statistics such as winrate, KDA, CS per minute and performance per champion, shown in a filterable dashboard.
 
-This is a learning project built to practice **C# / ASP.NET Core**, **object-oriented design**, **REST APIs**, **Entity Framework Core** and, next, **HTML, CSS and JavaScript**.
+This is a learning project built to practice **C# / ASP.NET Core**, **object-oriented design**, **REST APIs**, **Entity Framework Core**, **HTML, CSS and JavaScript** and **Docker**.
 
-> 🚧 **Work in progress.** The backend is functional; the frontend is next. See the [Roadmap](#roadmap).
+![Dashboard](docs/dashboard.png)
 
 ---
 
 ## Features
 
-**Implemented**
+**Backend**
 - Look up a player by Riot ID (`Name#Tag`) and resolve their PUUID
 - Fetch a player's most recent match IDs and match details
 - Cache matches in a SQLite database – only new matches are requested from Riot
 - Personal match history: champion, role, K/D/A, win/loss, CS, CS per minute and KDA per game
 - Overall statistics: games, wins, losses, winrate, average K/D/A, KDA and CS per minute
 - Statistics per champion, sorted by games played
-- Filter history and statistics by queue (e.g. Ranked Solo/Duo, Ranked Flex)
+- Filter history and statistics by queue (Ranked Solo/Duo, Ranked Flex, ARAM)
+- Database migrations are applied automatically on startup
 - Interactive API documentation with Swagger UI
-- CI pipeline with GitHub Actions (build + vulnerable-package check)
 
-**Planned**
-- Frontend dashboard (HTML, CSS, JavaScript)
-- Charts, matchup statistics, rate-limit handling, unit tests, deployment
+**Frontend**
+- Search page for a Riot ID with input validation
+- Dashboard with stat cards (winrate, KDA, CS per minute, games)
+- Champion table and recent match list with win/loss highlighting
+- Filters for game mode and number of games – the dashboard reloads without a page refresh
+- Built with plain HTML, CSS and JavaScript (no framework), served directly by ASP.NET Core
+
+**DevOps**
+- Docker image with a multi-stage build
+- CI pipeline with GitHub Actions (build + vulnerable-package check)
 
 ---
 
@@ -36,18 +43,19 @@ This is a learning project built to practice **C# / ASP.NET Core**, **object-ori
 | Backend | C#, ASP.NET Core Web API (.NET 10) |
 | Database | SQLite with Entity Framework Core 10 |
 | External API | [Riot Games API](https://developer.riotgames.com/) (account-v1, match-v5) |
+| Frontend | HTML, CSS, JavaScript (Fetch API, DOM) |
 | API documentation | OpenAPI + Swagger UI |
+| Container | Docker |
 | CI | GitHub Actions |
-| Frontend *(next)* | HTML, CSS, JavaScript |
-| Tools | JetBrains Rider, Git, Postman |
+| Tools | JetBrains Rider, Git, Postman, Docker Desktop |
 
 ---
 
 ## Architecture
 
 ```
-Frontend (HTML/CSS/JS)                    ← next
-        │  HTTP / JSON
+Browser: index.html / dashboard.html  (wwwroot – HTML, CSS, JS)
+        │  fetch() – HTTP / JSON
         ▼
 Controllers         PlayersController, MatchesController
         │
@@ -62,9 +70,10 @@ MatchService        caching logic: load from DB, fetch only missing matches
         └──► LolStatsDbContext  ──►  SQLite (lolstats.db)
 ```
 
+- **Frontend** (`wwwroot`) is served as static files by the same ASP.NET Core app, so frontend and API share one origin (no CORS needed).
 - **Controllers** handle incoming HTTP requests and return HTTP responses.
 - **PlayerStatsService** extracts the requested player from each match and aggregates the statistics (overall and per champion).
-- **MatchService** implements the caching: it asks Riot for the latest match IDs, checks which ones are already stored and only fetches the missing ones.
+- **MatchService** implements the caching: it asks Riot for the latest match IDs, checks which ones are already stored and only fetches the missing ones. Concurrent requests that try to store the same match are handled gracefully.
 - **RiotApiClient** encapsulates all communication with the Riot API (base URL, API key, endpoints).
 - **DTOs** describe the JSON structure returned by Riot and by this API.
 - **Entities** (`Models`) describe the database tables.
@@ -78,13 +87,13 @@ MatchService        caching logic: load from DB, fetch only missing matches
 |---|---|---|
 | `GET` | `/api/players/{gameName}/{tagLine}` | Account (PUUID, name, tag) |
 | `GET` | `/api/players/{gameName}/{tagLine}/matches?count=20` | Most recent match IDs |
-| `GET` | `/api/players/{gameName}/{tagLine}/history?count=5&queueId=420` | Personal match history with KDA and CS/min |
-| `GET` | `/api/players/{gameName}/{tagLine}/stats?count=20&queueId=420` | Overall and per-champion statistics |
+| `GET` | `/api/players/{gameName}/{tagLine}/history?count=10&queueId=420` | Personal match history with KDA and CS/min |
+| `GET` | `/api/players/{gameName}/{tagLine}/stats?count=10&queueId=420` | Overall and per-champion statistics |
 | `GET` | `/api/matches/{matchId}` | Details of a single match |
 
 **Query parameters**
 - `count` – number of matches to include
-- `queueId` *(optional)* – filter by queue, e.g. `420` = Ranked Solo/Duo, `440` = Ranked Flex. Omit for all queues.
+- `queueId` *(optional)* – filter by queue, e.g. `420` = Ranked Solo/Duo, `440` = Ranked Flex, `450` = ARAM. Omit for all queues.
 
 Example response of `/stats`:
 
@@ -111,17 +120,31 @@ Example response of `/stats`:
 
 ## Getting Started
 
-### Prerequisites
+You need a Riot Games **development API key** from the [Riot Developer Portal](https://developer.riotgames.com/) (development keys expire every 24 hours).
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- EF Core CLI tool (version 10):
-  ```bash
-  dotnet tool install --global dotnet-ef --version 10.0.*
-  ```
-- A Riot Games **development API key** from the [Riot Developer Portal](https://developer.riotgames.com/)
-  (development keys expire every 24 hours)
+### Option A: Run with Docker
 
-### Setup
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/). No .NET installation needed.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Camurra-PG/LoL-Stats-Dashboard.git
+cd LoL-Stats-Dashboard
+
+# 2. Build the image
+docker build -t lolstats .
+
+# 3. Start a container
+docker run --rm -p 8080:8080 -e "Riot__ApiKey=RGAPI-your-key-here" lolstats
+```
+
+Open `http://localhost:8080` and search for a Riot ID.
+
+> The container runs in production mode, so Swagger UI is not available there. The database lives inside the container and starts empty on every run.
+
+### Option B: Run locally with .NET
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 # 1. Clone the repository
@@ -131,15 +154,11 @@ cd LoL-Stats-Dashboard/src/LolStats
 # 2. Store your Riot API key (never commit it!)
 dotnet user-secrets set "Riot:ApiKey" "RGAPI-your-key-here"
 
-# 3. Create the local database
-dotnet ef database update
-
-# 4. Run the application
+# 3. Run the application (the database is created automatically)
 dotnet run
 ```
 
-The API is now available at `http://localhost:5248`.
-
+- **Dashboard:** `http://localhost:5248`
 - **Swagger UI:** `http://localhost:5248/swagger` – browse and try out all endpoints
 - **Example requests:** `src/LolStats/LolStats.http`
 
@@ -148,16 +167,20 @@ The API is now available at `http://localhost:5248`.
 ## Project Structure
 
 ```
-src/LolStats/
-├── Clients/        RiotApiClient – communication with the Riot API
-├── Controllers/    REST endpoints
-├── Data/           LolStatsDbContext
-├── Dtos/           Data Transfer Objects (Riot JSON and API responses)
-├── Migrations/     EF Core database migrations
-├── Models/         Entities (database tables)
-├── Services/       MatchService (caching), PlayerStatsService (statistics)
-├── Program.cs      App configuration and dependency injection
-└── LolStats.http   Example HTTP requests
+├── Dockerfile          Multi-stage Docker build
+├── .dockerignore
+├── .github/workflows/  CI pipeline
+└── src/LolStats/
+    ├── Clients/        RiotApiClient – communication with the Riot API
+    ├── Controllers/    REST endpoints
+    ├── Data/           LolStatsDbContext
+    ├── Dtos/           Data Transfer Objects (Riot JSON and API responses)
+    ├── Migrations/     EF Core database migrations
+    ├── Models/         Entities (database tables)
+    ├── Services/       MatchService (caching), PlayerStatsService (statistics)
+    ├── wwwroot/        Frontend: index.html, dashboard.html, css/, js/
+    ├── Program.cs      App configuration and dependency injection
+    └── LolStats.http   Example HTTP requests
 ```
 
 ---
@@ -173,11 +196,26 @@ src/LolStats/
 | ✅ | **Stage 3a** | Personal match history (KDA, CS/min per game) |
 | ✅ | **Stage 3b** | Overall statistics (winrate, averages, KDA, CS/min) |
 | ✅ | **Stage 3c** | Statistics per champion |
-| ✅ | **Stage 3d** | Filter by queue (Solo/Duo, Flex, …) |
-| 🚧 | **Stage 4** | Frontend dashboard (HTML, CSS, JavaScript) |
-| ⬜ | **Stage 5** | Charts, matchup statistics, rate-limit handling, unit tests, deployment |
+| ✅ | **Stage 3d** | Filter by queue (Solo/Duo, Flex, ARAM) |
+| ✅ | **Stage 4a** | Search page |
+| ✅ | **Stage 4b** | Dashboard with stat cards and champion table |
+| ✅ | **Stage 4c** | Recent match list |
+| ✅ | **Stage 4d** | Filters for game mode and number of games |
+| ✅ | **Stage 5a** | Docker image (multi-stage build) |
+| ⬜ | **Stage 5b** | Unit tests for the statistics logic |
+| ⬜ | **Stage 5c** | Better error handling (expired API key, rate limits) |
+| ⬜ | **Stage 5d** | Charts and matchup statistics |
+| ⬜ | **Stage 5e** | Deployment / CD |
 
 ✅ done · 🚧 in progress · ⬜ planned
+
+---
+
+## Known Limitations
+
+- Riot development API keys expire every 24 hours and have strict rate limits, so the app is meant to run locally rather than as a public website.
+- An invalid or expired API key currently results in a generic server error instead of a clear message.
+- In Docker, the database is not persisted between container runs (no volume yet).
 
 ---
 
