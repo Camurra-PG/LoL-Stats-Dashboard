@@ -1,0 +1,10 @@
+﻿**/bin/
+**/obj/
+**/*.db
+.git/
+.github/
+.idea/
+.vs/
+**/*.db
+**/*.db-*
+**/match.json
