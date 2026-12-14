@@ -7,7 +7,26 @@ console.log("Name:", gameName);
 console.log("Tag:", tagLine);
 
 const baseUrl = `/api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`;
-const count = 10;
+
+function buildQuery() {
+    const count = document.getElementById("countFilter").value;
+    const queue = document.getElementById("queueFilter").value;
+    
+    const query = new URLSearchParams({count: count});
+    
+    if(queue !== "") {
+        query.append("queueId", queue);
+    }
+    
+    return query.toString();
+}
+
+function loadAll() {
+    document.getElementById("championRows").replaceChildren();
+    document.getElementById("matchList").replaceChildren();
+    loadStats();
+    loadHistory();
+}
 
 async function fetch_json (path) {
     const url = baseUrl + path;
@@ -21,7 +40,7 @@ async function fetch_json (path) {
 }
 
 async function loadHistory() {
-    const matches = await fetch_json(`/history?count=${count}`);
+    const matches = await fetch_json(`/history?${buildQuery()}`);
 
     if (matches === null) {
         return;
@@ -63,7 +82,7 @@ function addSpan(row, className, text){
 
 async function loadStats() {
 
-    const stats = await fetch_json(`/stats?count=${count}`);
+    const stats = await fetch_json(`/stats?${buildQuery()}`);
 
     if (stats === null) {
         document.getElementById("playerName").textContent = "Spieler nicht gefunden";
@@ -105,5 +124,6 @@ function addCell(row, text) {
     cell.textContent = text;
     row.appendChild(cell);
 }
-loadStats()
-loadHistory()
+document.getElementById("queueFilter").addEventListener("change", loadAll);
+document.getElementById("countFilter").addEventListener("change", loadAll);
+loadAll()

@@ -76,7 +76,16 @@ public class MatchService
 
             
         }
-        await _db.SaveChangesAsync();
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            _db.ChangeTracker.Clear();
+        }
+        
         return await _db.Matches
             .Include(m => m.Participants)
             .Where(m => matchIds.Contains(m.MatchId))

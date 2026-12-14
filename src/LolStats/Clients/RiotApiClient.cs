@@ -39,7 +39,7 @@ public class RiotApiClient
 
         if (queueId != null)
         {
-            url += $"&queueId={queueId}";
+            url += $"&queue={queueId}";
         }
         var response = await _httpClient.GetAsync(url);
 

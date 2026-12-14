@@ -163,7 +163,7 @@ h1 {
     gap : 16px;
 }
 .stat-card {
-    flex: 1 1 300px;
+    flex: 1 1 200px;
     padding: 20px;
     background: #161e2d;
     border: 1px solid #26324a;
@@ -260,5 +260,33 @@ td{
     width: 130px;
     text-align: right;
     color: #9aa6b8;
+}
+.filters {
+    display: flex;
+    gap : 16px;
+}
+
+.filters label {
+    display : flex;
+    flex-direction: column;
+    gap : 6px;
+    font-size: 13px;
+    color: #8a96aa;
+}
+.filters select {
+    height: 40px;
+    min-width: 160px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #e8ecf3;
+    background: #161e2d;
+    border: 1px solid #26324a;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.filters select:focus {
+    outline: 2px solid #d4b56a;
+    outline-offset: 1px;
 }
 
