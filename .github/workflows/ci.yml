@@ -3,13 +3,13 @@ name: CI
 # Wann läuft die Pipeline?
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'feature/**' ]
   pull_request:
     branches: [ main ]
 
 jobs:
   build:
-    name: Build
+    name: Build and Test
     runs-on: ubuntu-latest
 
     steps:
@@ -31,7 +31,11 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
-      # 5. Auf Pakete mit bekannten Sicherheitslücken prüfen
+      # 5. Alle Tests ausführen
+      - name: Test
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      # 6. Auf Pakete mit bekannten Sicherheitslücken prüfen
       - name: Check for vulnerable packages
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
