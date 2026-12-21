@@ -16,6 +16,64 @@ public class RiotApiClientTests
     }
 
     [Fact]
+    public async Task GetAccountAsync_NotFound_ReturnsNull()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.NotFound);
+        var client = CreateClient(handler);
+        
+        var account = await client.GetAccountAsync("Camurra", "EUW");
+        Assert.Null(account);
+        
+    }
+
+    [Fact]
+    public async Task GetAccountAsync_ValidJson_ReturnsMappedAccount()
+    {
+        var json = """{ "puuid":"abc", "gameName":"Camurra", "tagLine":"EUW" }""";
+        
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, json);
+        var client = CreateClient(handler);
+        var account = await client.GetAccountAsync("Camurra", "EUW");
+        Assert.NotNull(account);
+        Assert.Equal("abc", account.Puuid);
+        Assert.Equal("Camurra", account.GameName);
+        Assert.Equal("EUW", account.TagLine);
+    }
+
+    [Fact]
+    public async Task GetAccountAsync_ServerError_ThrowsHttpRequestException()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.InternalServerError);
+        var client = CreateClient(handler);
+        
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => client.GetAccountAsync("Camurra", "EUW"));
+    }
+
+    [Fact]
+    public async Task GetAccountAsync_ValidName_BuildsCorrectPath()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, "{}");
+        var client = CreateClient(handler);
+        
+        await client.GetAccountAsync("Camurra", "EUW");
+        string path = handler.LastRequest!.RequestUri!.AbsolutePath;
+
+        Assert.Equal("/riot/account/v1/accounts/by-riot-id/Camurra/EUW", path);
+    }
+
+    [Fact]
+    public async Task GetAccountAsync_NameWithSpace_EscapesNameInPath()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, "{}");
+        var client = CreateClient(handler);
+
+        await client.GetAccountAsync("Faker Fan", "EUW");
+        string path = handler.LastRequest!.RequestUri!.AbsolutePath;
+        Assert.Equal("/riot/account/v1/accounts/by-riot-id/Faker%20Fan/EUW", path);
+    }
+
+    [Fact]
     public async Task GetMatchIdsAsync_WithQueueId_AddsQueueParamaeter()
     {
         var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, "[]");
