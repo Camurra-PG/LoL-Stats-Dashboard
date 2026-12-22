@@ -11,10 +11,10 @@ namespace LolStats.Controllers;
 public class PlayersController : ControllerBase
 {
     
-    private readonly RiotApiClient _riotApiClient;
+    private readonly IRiotApiClient _riotApiClient;
     private readonly PlayerStatsService _playerStatsService;
 
-    public PlayersController(RiotApiClient riotApiClient, PlayerStatsService playerStatsService)
+    public PlayersController(IRiotApiClient riotApiClient, PlayerStatsService playerStatsService)
     {
         _riotApiClient = riotApiClient;
         _playerStatsService = playerStatsService;
