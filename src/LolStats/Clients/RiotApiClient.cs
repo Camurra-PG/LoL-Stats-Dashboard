@@ -3,7 +3,7 @@ using LolStats.DTOs;
 
 namespace LolStats.Clients;
 
-public class RiotApiClient
+public class RiotApiClient : IRiotApiClient
 {
     
     private readonly HttpClient _httpClient;
