@@ -13,7 +13,7 @@ builder.Services.AddControllers();
 var riotApiKey = builder.Configuration["Riot:ApiKey"]
     ?? throw new InvalidOperationException("Riot:ApiKey is missing. Please insert it with 'dotnet user-secrets set'.");
 
-builder.Services.AddHttpClient<RiotApiClient>(client =>
+builder.Services.AddHttpClient<IRiotApiClient, RiotApiClient>(client =>
 {
     client.BaseAddress = new Uri("https://europe.api.riotgames.com/");
     client.DefaultRequestHeaders.Add("X-Riot-Token", riotApiKey);

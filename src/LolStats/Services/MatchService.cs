@@ -8,10 +8,10 @@ namespace LolStats.Services;
 
 public class MatchService
 {
-    private readonly RiotApiClient _riotApiClient;
+    private readonly IRiotApiClient _riotApiClient;
     private readonly LolStatsDbContext _db;
 
-    public MatchService(RiotApiClient riotApiClient, LolStatsDbContext db)
+    public MatchService(IRiotApiClient riotApiClient, LolStatsDbContext db)
     {
         _riotApiClient = riotApiClient;
         _db = db;
