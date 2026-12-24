@@ -43,5 +43,12 @@ public class MatchServiceTests : IDisposable
         
         Assert.Empty(matches);
     }
+
+    [Fact]
+    public async Task GetRecentMatchesAsync_NewMatches_FetchesAndSavesThem()
+    {
+        _riot.MatchIds = ["EUW_1", "EUW_2"];
+        _riot.Matches["EUW_1"] = FakeRiotApiClient.CreateMatch("EUW_1", gameCreation: 1000);
+    }
     
 }

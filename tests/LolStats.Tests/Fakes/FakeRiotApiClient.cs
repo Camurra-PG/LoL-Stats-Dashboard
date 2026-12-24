@@ -28,4 +28,31 @@ public class FakeRiotApiClient : IRiotApiClient
         Matches.TryGetValue(matchId, out var match);
         return Task.FromResult(match);
     }
+    public static MatchDto CreateMatch(string matchId, long gameCreation)
+    {
+        var participant = new ParticipantDto(
+            Puuid: "puuid-123",
+            RiotIdGameName: "Camurra",
+            RiotIdTagline: "EUW",
+            ChampionName: "LeeSin",
+            TeamPosition: "JUNGLE",
+            TeamId: 100,
+            Kills: 5,
+            Deaths: 2,
+            Assists: 7,
+            Win: true,
+            TotalMinionsKilled: 150,
+            NeutralMinionsKilled: 30,
+            GoldEarned: 10000,
+            TotalDamageDealtToChampions: 20000,
+            VisionScore: 25);
+
+        return new MatchDto(
+            new MetadataDto(matchId),
+            new InfoDto(
+                GameCreation: gameCreation,
+                GameDuration: 1800,
+                QueueId: 420,
+                Participants: [participant]));
+    }
 }
