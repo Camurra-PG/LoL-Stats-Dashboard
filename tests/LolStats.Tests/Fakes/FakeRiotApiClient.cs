@@ -28,13 +28,13 @@ public class FakeRiotApiClient : IRiotApiClient
         Matches.TryGetValue(matchId, out var match);
         return Task.FromResult(match);
     }
-    public static MatchDto CreateMatch(string matchId, long gameCreation)
+    public static MatchDto CreateMatch(string matchId, long gameCreation, string championName = "LeeSin", string puuid = "puuid-123", string gameName = "Camurra")
     {
         var participant = new ParticipantDto(
-            Puuid: "puuid-123",
-            RiotIdGameName: "Camurra",
+            Puuid: puuid,
+            RiotIdGameName: gameName,
             RiotIdTagline: "EUW",
-            ChampionName: "LeeSin",
+            ChampionName: championName,
             TeamPosition: "JUNGLE",
             TeamId: 100,
             Kills: 5,
