@@ -11,8 +11,15 @@ public class FakeRiotApiClient : IRiotApiClient
 
     public List<string> RequestedMatchIds { get; } = [];
 
+    public bool AccountExists { get; set; } = true;
+
     public Task<AccountDto?> GetAccountAsync(string gameName, string tagLine)
     {
+        if (!AccountExists)
+        {
+            return Task.FromResult<AccountDto?>(null);
+        }
+        
         var account = new AccountDto("puuid-123", gameName, tagLine);
         return Task.FromResult<AccountDto?>(account);
     }
