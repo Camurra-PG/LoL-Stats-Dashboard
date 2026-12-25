@@ -28,7 +28,7 @@ public class PlayerApiTests : IDisposable
         _factory.Riot.Matches["EUW1_1"] = FakeRiotApiClient.CreateMatch("EUW1_1", gameCreation: 1000);
 
         var response = await _client.GetAsync("/api/players/Camurra/EUW/stats?count=5");
-        
+
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var stats = await response.Content.ReadFromJsonAsync<PlayerStatsDto>();
@@ -42,7 +42,7 @@ public class PlayerApiTests : IDisposable
         _factory.Riot.AccountExists = false;
 
         var response = await _client.GetAsync("/api/players/Gibts/Keine/Stats");
-        
+
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -50,8 +50,44 @@ public class PlayerApiTests : IDisposable
     public async Task GetStats_WithQueueAndCount_PassesThemToRiotClient()
     {
         await _client.GetAsync("/api/players/Camurra/EUW/stats?count=10&queueId=440");
-        
+
         Assert.Equal(10, _factory.Riot.LastCount);
         Assert.Equal(440, _factory.Riot.LastQueueId);
     }
+
+    [Fact]
+    public async Task GetHistory_KnownPlayer_ReturnsOkWithHistory()
+    {
+        _factory.Riot.MatchIds = ["EUW1_1"];
+        _factory.Riot.Matches["EUW1_1"] = FakeRiotApiClient.CreateMatch("EUW1_1", gameCreation: 1000);
+
+        var response = await _client.GetAsync("/api/players/Camurra/EUW/history?count=5");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var history = await response.Content.ReadFromJsonAsync<List<PlayerMatchDto>>();
+        Assert.NotNull(history);
+
+
+        var match = Assert.Single(history);
+        Assert.Equal("EUW1_1", match.MatchId);
+        Assert.Equal(1000, match.GameCreation);
     }
+
+    [Fact]
+    public async Task GetHistory_UnknownPlayer_ReturnsNotFound()
+    {
+        _factory.Riot.AccountExists = false;
+        var response = await _client.GetAsync("/api/players/Gibts/Nicht/history");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+    
+    [Fact]
+    public async Task GetHistory_WithQueueAndCount_PassesThemToRiotClient()
+    {
+        await _client.GetAsync("/api/players/Camurra/EUW/history?count=7&queueId=420");
+
+        Assert.Equal(7, _factory.Riot.LastCount);
+        Assert.Equal(420, _factory.Riot.LastQueueId);
+    }
+}
