@@ -121,4 +121,27 @@ public class PlayerApiTests : IDisposable
         Assert.Equal(7, _factory.Riot.LastCount);
 
     }
+
+    [Fact]
+    public async Task GetAccount_KnownPlayer_ReturnsOkWithAccountDto()
+    {
+        
+        var response = await _client.GetAsync("/api/players/Camurra/EUW");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var account = await response.Content.ReadFromJsonAsync<AccountDto>();
+        Assert.NotNull(account);
+        Assert.Equal("puuid-123", account.Puuid);
+        Assert.Equal("Camurra", account.GameName);
+        Assert.Equal("EUW", account.TagLine);
+        
+    }
+
+    [Fact]
+    public async Task GetAccount_UnknownPlayer_ReturnsNotFound()
+    {
+        _factory.Riot.AccountExists = false;
+        var response = await _client.GetAsync("/api/players/Gibts/Nicht");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
