@@ -11,14 +11,26 @@ public class FakeRiotApiClient : IRiotApiClient
 
     public List<string> RequestedMatchIds { get; } = [];
 
+    public bool AccountExists { get; set; } = true;
+    
+    public int? LastQueueId { get; private set; }
+    public int LastCount { get; private set; }
+
     public Task<AccountDto?> GetAccountAsync(string gameName, string tagLine)
     {
+        if (!AccountExists)
+        {
+            return Task.FromResult<AccountDto?>(null);
+        }
+        
         var account = new AccountDto("puuid-123", gameName, tagLine);
         return Task.FromResult<AccountDto?>(account);
     }
 
     public Task<List<string>> GetMatchIdsAsync(string puuid, int count, int? queueId = null)
     {
+        LastCount = count;
+        LastQueueId = queueId;
         return Task.FromResult(MatchIds.Take(count).ToList());
     }
 

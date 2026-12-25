@@ -8,9 +8,9 @@ namespace LolStats.Controllers;
 [Route("api/matches")]
 public class MatchesController : ControllerBase
 {
-    private readonly RiotApiClient _riotApiClient;
+    private readonly IRiotApiClient _riotApiClient;
 
-    public MatchesController(RiotApiClient riotApiClient)
+    public MatchesController(IRiotApiClient riotApiClient)
     {
         _riotApiClient = riotApiClient;
         
