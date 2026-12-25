@@ -90,4 +90,35 @@ public class PlayerApiTests : IDisposable
         Assert.Equal(7, _factory.Riot.LastCount);
         Assert.Equal(420, _factory.Riot.LastQueueId);
     }
+
+    [Fact]
+    public async Task GetMatches_KnownPlayer_ReturnsOkWithMatchIds()
+    {
+        _factory.Riot.MatchIds = ["EUW1_1", "EUW1_2"];
+        
+        var response = await _client.GetAsync("/api/players/Camurra/EUW/matches");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var matches = await response.Content.ReadFromJsonAsync<List<string>>();
+        Assert.NotNull(matches);
+        
+        Assert.Equal(new[] { "EUW1_1", "EUW1_2" }, matches);
+        
+    }
+
+    [Fact]
+    public async Task GetMatches_UnknownPlayer_ReturnsNotFound()
+    {
+        _factory.Riot.AccountExists = false;
+        var response = await _client.GetAsync("/api/players/Gibts/Nicht/matches");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetMatches_WithCount_PassesCountToRiotClient()
+    {
+        await _client.GetAsync("/api/players/Camurra/EUW/matches?count=7");
+        Assert.Equal(7, _factory.Riot.LastCount);
+
+    }
 }
