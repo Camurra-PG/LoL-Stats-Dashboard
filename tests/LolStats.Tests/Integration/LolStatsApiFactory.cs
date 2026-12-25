@@ -20,7 +20,7 @@ public class LolStatsApiFactory : WebApplicationFactory<Program>
     public LolStatsApiFactory()
     {
         Environment.SetEnvironmentVariable("Riot__ApiKey", "test-key");
-    }
+    } 
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
