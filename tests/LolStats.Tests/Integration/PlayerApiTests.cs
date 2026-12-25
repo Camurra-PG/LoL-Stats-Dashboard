@@ -1,4 +1,9 @@
-﻿namespace LolStats.Tests.Integration;
+﻿using System.Net;
+using System.Net.Http.Json;
+using LolStats.DTOs;
+using LolStats.Tests.Fakes;
+
+namespace LolStats.Tests.Integration;
 
 public class PlayerApiTests : IDisposable
 {
@@ -15,4 +20,38 @@ public class PlayerApiTests : IDisposable
         _client.Dispose();
         _factory.Dispose();
     }
-}
+
+    [Fact]
+    public async Task GetStats_KnownPlayer_ReturnOkWithStats()
+    {
+        _factory.Riot.MatchIds = ["EUW1_1"];
+        _factory.Riot.Matches["EUW1_1"] = FakeRiotApiClient.CreateMatch("EUW1_1", gameCreation: 1000);
+
+        var response = await _client.GetAsync("/api/players/Camurra/EUW/stats?count=5");
+        
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var stats = await response.Content.ReadFromJsonAsync<PlayerStatsDto>();
+        Assert.NotNull(stats);
+        Assert.Equal(1, stats.Games);
+    }
+
+    [Fact]
+    public async Task GetStats_UnknownPlayer_ReturnsNotFound()
+    {
+        _factory.Riot.AccountExists = false;
+
+        var response = await _client.GetAsync("/api/players/Gibts/Keine/Stats");
+        
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetStats_WithQueueAndCount_PassesThemToRiotClient()
+    {
+        await _client.GetAsync("/api/players/Camurra/EUW/stats?count=10&queueId=440");
+        
+        Assert.Equal(10, _factory.Riot.LastCount);
+        Assert.Equal(440, _factory.Riot.LastQueueId);
+    }
+    }

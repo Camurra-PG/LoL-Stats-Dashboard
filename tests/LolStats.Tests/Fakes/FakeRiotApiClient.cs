@@ -12,6 +12,9 @@ public class FakeRiotApiClient : IRiotApiClient
     public List<string> RequestedMatchIds { get; } = [];
 
     public bool AccountExists { get; set; } = true;
+    
+    public int? LastQueueId { get; private set; }
+    public int LastCount { get; private set; }
 
     public Task<AccountDto?> GetAccountAsync(string gameName, string tagLine)
     {
@@ -26,6 +29,8 @@ public class FakeRiotApiClient : IRiotApiClient
 
     public Task<List<string>> GetMatchIdsAsync(string puuid, int count, int? queueId = null)
     {
+        LastCount = count;
+        LastQueueId = queueId;
         return Task.FromResult(MatchIds.Take(count).ToList());
     }
 
