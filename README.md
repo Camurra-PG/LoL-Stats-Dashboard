@@ -4,7 +4,7 @@
 
 A full-stack web application that fetches League of Legends match data from the official Riot Games API, caches it in a local database and turns it into personal statistics such as winrate, KDA, CS per minute and performance per champion, shown in a filterable dashboard.
 
-This is a learning project built to practice **C# / ASP.NET Core**, **object-oriented design**, **REST APIs**, **Entity Framework Core**, **HTML, CSS and JavaScript** and **Docker**.
+This is a learning project built to practice **C# / ASP.NET Core**, **object-oriented design**, **REST APIs**, **Entity Framework Core**, **automated testing**, **HTML, CSS and JavaScript** and **Docker**.
 
 ![Dashboard](docs/dashboard.png)
 
@@ -30,9 +30,15 @@ This is a learning project built to practice **C# / ASP.NET Core**, **object-ori
 - Filters for game mode and number of games – the dashboard reloads without a page refresh
 - Built with plain HTML, CSS and JavaScript (no framework), served directly by ASP.NET Core
 
+**Testing**
+- Unit tests with xUnit for the statistics logic, the Riot API client and both services
+- Test doubles instead of real Riot calls: a fake `HttpMessageHandler` and a `FakeRiotApiClient` behind the `IRiotApiClient` interface
+- In-memory SQLite database for service tests – every test starts with a fresh, empty database
+- Integration tests with `WebApplicationFactory` for every API endpoint: the whole app is started in memory and called with real HTTP requests (200, 404, query parameters)
+
 **DevOps**
 - Docker image with a multi-stage build
-- CI pipeline with GitHub Actions (build + vulnerable-package check)
+- CI pipeline with GitHub Actions: build, all tests and a vulnerable-package check on every push and pull request
 
 ---
 
@@ -45,6 +51,7 @@ This is a learning project built to practice **C# / ASP.NET Core**, **object-ori
 | External API | [Riot Games API](https://developer.riotgames.com/) (account-v1, match-v5) |
 | Frontend | HTML, CSS, JavaScript (Fetch API, DOM) |
 | API documentation | OpenAPI + Swagger UI |
+| Testing | xUnit, ASP.NET Core `WebApplicationFactory`, SQLite in-memory |
 | Container | Docker |
 | CI | GitHub Actions |
 | Tools | JetBrains Rider, Git, Postman, Docker Desktop |
@@ -74,7 +81,7 @@ MatchService        caching logic: load from DB, fetch only missing matches
 - **Controllers** handle incoming HTTP requests and return HTTP responses.
 - **PlayerStatsService** extracts the requested player from each match and aggregates the statistics (overall and per champion).
 - **MatchService** implements the caching: it asks Riot for the latest match IDs, checks which ones are already stored and only fetches the missing ones. Concurrent requests that try to store the same match are handled gracefully.
-- **RiotApiClient** encapsulates all communication with the Riot API (base URL, API key, endpoints).
+- **RiotApiClient** encapsulates all communication with the Riot API (base URL, API key, endpoints). The services depend on the **`IRiotApiClient`** interface, so the client can be replaced by a fake in tests.
 - **DTOs** describe the JSON structure returned by Riot and by this API.
 - **Entities** (`Models`) describe the database tables.
 - **LolStatsDbContext** is the entry point to the database.
@@ -162,6 +169,16 @@ dotnet run
 - **Swagger UI:** `http://localhost:5248/swagger` – browse and try out all endpoints
 - **Example requests:** `src/LolStats/LolStats.http`
 
+### Running the tests
+
+From the repository root:
+
+```bash
+dotnet test
+```
+
+No Riot API key or local database is needed – the tests replace the Riot API with a fake and use their own temporary databases.
+
 ---
 
 ## Project Structure
@@ -170,8 +187,13 @@ dotnet run
 ├── Dockerfile          Multi-stage Docker build
 ├── .dockerignore
 ├── .github/workflows/  CI pipeline
+├── tests/LolStats.Tests/
+│   ├── Clients/        RiotApiClient tests with a fake HttpMessageHandler
+│   ├── Services/       StatsCalculator, MatchService and PlayerStatsService tests
+│   ├── Integration/    API tests with WebApplicationFactory
+│   └── Fakes/          FakeRiotApiClient (test double for IRiotApiClient)
 └── src/LolStats/
-    ├── Clients/        RiotApiClient – communication with the Riot API
+    ├── Clients/        IRiotApiClient + RiotApiClient – communication with the Riot API
     ├── Controllers/    REST endpoints
     ├── Data/           LolStatsDbContext
     ├── Dtos/           Data Transfer Objects (Riot JSON and API responses)
@@ -202,10 +224,13 @@ dotnet run
 | ✅ | **Stage 4c** | Recent match list |
 | ✅ | **Stage 4d** | Filters for game mode and number of games |
 | ✅ | **Stage 5a** | Docker image (multi-stage build) |
-| ⬜ | **Stage 5b** | Unit tests for the statistics logic |
-| ⬜ | **Stage 5c** | Better error handling (expired API key, rate limits) |
-| ⬜ | **Stage 5d** | Charts and matchup statistics |
-| ⬜ | **Stage 5e** | Deployment / CD |
+| ✅ | **Stage 5b** | Unit tests (xUnit, test doubles, in-memory SQLite) |
+| ✅ | **Stage 5c** | Integration tests for all API endpoints (WebApplicationFactory) |
+| ⬜ | **Stage 6a** | Migrate the frontend to React + TypeScript |
+| ⬜ | **Stage 6b** | Ranked info: tier, division, LP, season wins/losses and winrate |
+| ⬜ | **Stage 7a** | Better error handling (expired API key, rate limits) |
+| ⬜ | **Stage 7b** | Charts and matchup statistics |
+| ⬜ | **Stage 7c** | Deployment / CD |
 
 ✅ done · 🚧 in progress · ⬜ planned
 
