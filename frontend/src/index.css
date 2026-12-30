@@ -294,4 +294,8 @@ td{
   flex-direction: column;
   min-height: 100vh;
 }
-
+.form-error {
+  margin: 0;
+  font-size: 14px;
+  color: #e05d5d;
+}

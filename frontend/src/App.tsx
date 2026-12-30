@@ -1,4 +1,4 @@
-
+import SearchPage from './pages/SearchPage'
 function App() {
   
   return (
@@ -18,7 +18,7 @@ function App() {
       </header>
       
       <main>
-        <h1>Hier kommt gleich die Suchseite hin</h1>
+        <SearchPage />
       </main>
       <footer className = "site-footer">
         LoL Stats isn't endorsed by Riot Games and doesn't reflect the views or
