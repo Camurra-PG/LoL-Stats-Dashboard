@@ -1,51 +1,68 @@
 ﻿import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import type { PlayerStats } from '../types'
+import type { PlayerMatch, PlayerStats } from '../types'
+
+// Hilfsfunktion: 1694 Sekunden → "28:14"
+function formatDuration(totalSeconds: number): string {
+    const minutes = Math.floor(totalSeconds / 60)
+    const seconds = totalSeconds % 60
+    return `${minutes}:${String(seconds).padStart(2, '0')}`
+}
 
 function DashboardPage() {
+    // Teil 1: Name und Tag aus der URL
     const [searchParams] = useSearchParams()
     const gameName = searchParams.get('gameName') ?? ''
     const tagLine = searchParams.get('tagLine') ?? ''
 
+    // Drei Boxen
     const [stats, setStats] = useState<PlayerStats | null>(null)
+    const [matches, setMatches] = useState<PlayerMatch[]>([])
     const [error, setError] = useState('')
-    const [loading, setLoading] = useState(true)
 
+    // Teil 2: Daten laden
     useEffect(() => {
-        async function loadStats() {
-            setLoading(true)
+        async function loadData() {
+            setStats(null)
             setError('')
 
-            const url = `/api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}/stats?count=10`
-            const response = await fetch(url)
+            const baseUrl = `/api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`
 
-            if (response.status === 404) {
+            // Statistiken
+            const statsResponse = await fetch(`${baseUrl}/stats?count=10`)
+            if (statsResponse.status === 404) {
                 setError('Spieler nicht gefunden')
-            } else if (!response.ok) {
-                setError('Fehler beim Laden')
-            } else {
-                const data: PlayerStats = await response.json()
-                setStats(data)
+                return
             }
+            if (!statsResponse.ok) {
+                setError('Fehler beim Laden')
+                return
+            }
+            setStats(await statsResponse.json())
 
-            setLoading(false)
+            // Letzte Spiele
+            const historyResponse = await fetch(`${baseUrl}/history?count=10`)
+            if (historyResponse.ok) {
+                setMatches(await historyResponse.json())
+            }
         }
 
-        loadStats()
+        loadData()
     }, [gameName, tagLine])
 
-    if (loading) {
+    // Teil 3: anzeigen
+    if (error) {
         return (
             <main className="dashboard">
-                <h1>Lädt …</h1>
+                <h1>{error}</h1>
             </main>
         )
     }
 
-    if (error || stats === null) {
+    if (stats === null) {
         return (
             <main className="dashboard">
-                <h1>{error}</h1>
+                <h1>Lädt …</h1>
             </main>
         )
     }
@@ -111,6 +128,21 @@ function DashboardPage() {
                         ))}
                         </tbody>
                     </table>
+                </div>
+            </section>
+
+            <section>
+                <h2>Letzte Spiele</h2>
+                <div className="match-list">
+                    {matches.map((match) => (
+                        <div key={match.matchId} className={`match-row ${match.win ? 'win' : 'loss'}`}>
+                            <span className="match-result">{match.win ? 'Sieg' : 'Niederlage'}</span>
+                            <span className="match-champ">{match.championName}</span>
+                            <span className="match-kda">{match.kills} / {match.deaths} / {match.assists}</span>
+                            <span className="match-meta">{match.csPerMinute} CS/min</span>
+                            <span className="match-meta">{formatDuration(match.gameDuration)}</span>
+                        </div>
+                    ))}
                 </div>
             </section>
         </main>
