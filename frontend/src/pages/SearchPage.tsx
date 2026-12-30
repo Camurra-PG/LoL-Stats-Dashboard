@@ -1,10 +1,12 @@
 ﻿import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import type { FormEvent } from 'react'
 
 function SearchPage() {
     const [gameName, setGameName] = useState('')
     const [tagLine, setTagLine] = useState('')
     const [error, setError] = useState('')
+    const navigate = useNavigate()
     
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -18,10 +20,11 @@ function SearchPage() {
         }
         
         setError('')
-        console.log('Suche nach:', name, tag)
+        const params = new URLSearchParams({gameName: name, tagLine: tag})
+        navigate(`/dashboard?${params}`)
     }
     return(
-        <>
+        <main>
             <p className="eyebrow">League of Legends Statistiken</p>
             <h1>Wie spielst du wirklich?</h1>
             <p className="type_riot_id">
@@ -56,7 +59,7 @@ function SearchPage() {
                 
                 <p classname="hint">Beispiel: Camurra#EUW</p>
             </form>
-        </>
+        </main>
     )
 }
 export default SearchPage

@@ -1,4 +1,6 @@
+import { Link, Route, Routes } from 'react-router'
 import SearchPage from './pages/SearchPage'
+import DashboardPage from './pages/DashboardPage'
 function App() {
   
   return (
@@ -16,10 +18,10 @@ function App() {
         </a>
         <span className = "region">Region: EUW</span>
       </header>
-      
-      <main>
-        <SearchPage />
-      </main>
+        <Routes>
+            <Route path="/" element={<SearchPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+        </Routes>
       <footer className = "site-footer">
         LoL Stats isn't endorsed by Riot Games and doesn't reflect the views or
         opinions of Riot Games.
