@@ -10,7 +10,6 @@ function formatDuration(totalSeconds: number): string {
 }
 
 function DashboardPage() {
-    // Teil 1: Name und Tag aus der URL
     const [searchParams] = useSearchParams()
     const gameName = searchParams.get('gameName') ?? ''
     const tagLine = searchParams.get('tagLine') ?? ''
@@ -19,17 +18,22 @@ function DashboardPage() {
     const [stats, setStats] = useState<PlayerStats | null>(null)
     const [matches, setMatches] = useState<PlayerMatch[]>([])
     const [error, setError] = useState('')
+    const [queueId, setQueueId] = useState('')
+    const [count, setCount] = useState('10')
 
-    // Teil 2: Daten laden
     useEffect(() => {
         async function loadData() {
-            setStats(null)
             setError('')
 
             const baseUrl = `/api/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`
+            
+            const query = new URLSearchParams( {count} )
+            if (queueId !== '') {
+                query.append('queueId', queueId)
+            }
 
             // Statistiken
-            const statsResponse = await fetch(`${baseUrl}/stats?count=10`)
+            const statsResponse = await fetch(`${baseUrl}/stats?${query}`)
             if (statsResponse.status === 404) {
                 setError('Spieler nicht gefunden')
                 return
@@ -41,14 +45,14 @@ function DashboardPage() {
             setStats(await statsResponse.json())
 
             // Letzte Spiele
-            const historyResponse = await fetch(`${baseUrl}/history?count=10`)
+            const historyResponse = await fetch(`${baseUrl}/history?${query}`)
             if (historyResponse.ok) {
                 setMatches(await historyResponse.json())
             }
         }
 
         loadData()
-    }, [gameName, tagLine])
+    }, [gameName, tagLine, queueId, count])
 
     // Teil 3: anzeigen
     if (error) {
@@ -74,6 +78,26 @@ function DashboardPage() {
             <section className="player">
                 <h1>{stats.gameName} #{stats.tagLine}</h1>
                 <p className="player-info">Letzte {stats.games} Spiele</p>
+            </section>
+
+            <section className="filters">
+                <label>
+                    Spielmodus
+                    <select value={queueId} onChange={(e) => setQueueId(e.target.value)}>
+                        <option value="">Alle Modi</option>
+                        <option value="420">Solo/Duo</option>
+                        <option value="440">Flex</option>
+                        <option value="450">ARAM</option>
+                    </select>
+                </label>
+                <label>
+                    Anzahl Spiele
+                    <select value={count} onChange={(e) => setCount(e.target.value)}>
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                    </select>
+                </label>
             </section>
 
             <section className="stat-cards">
