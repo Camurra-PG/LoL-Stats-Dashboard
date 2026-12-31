@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { PlayerMatch, PlayerStats } from '../types'
+import StatCard from '../components/StatCard'
 
 // Hilfsfunktion: 1694 Sekunden → "28:14"
 function formatDuration(totalSeconds: number): string {
@@ -101,30 +102,28 @@ function DashboardPage() {
             </section>
 
             <section className="stat-cards">
-                <div className="stat-card">
-                    <p className="stat-label">Winrate</p>
-                    <p className="stat-value">{stats.winrate} %</p>
-                    <p className="stat-sub">{stats.wins} Siege · {stats.losses} Niederlagen</p>
-                </div>
-                <div className="stat-card">
-                    <p className="stat-label">KDA</p>
-                    <p className="stat-value">{stats.kda}</p>
-                    <p className="stat-sub">Ø {stats.avgKills} / {stats.avgDeaths} / {stats.avgAssists}</p>
-                </div>
-                <div className="stat-card">
-                    <p className="stat-label">CS pro Minute</p>
-                    <p className="stat-value">{stats.avgCsPerMinute}</p>
-                    <p className="stat-sub">über alle Spiele</p>
-                </div>
-                <div className="stat-card">
-                    <p className="stat-label">Spiele</p>
-                    <p className="stat-value">{stats.games}</p>
-                    <p className="stat-sub">
-                        {championCount} {championCount === 1 ? 'Champion' : 'Champions'} gespielt
-                    </p>
-                </div>
+                <StatCard
+                    label="Winrate"
+                    value={`${stats.winrate} %`}
+                    sub={`${stats.wins} Siege · ${stats.losses} Niederlagen`}
+                />
+                <StatCard
+                    label="KDA"
+                    value={stats.kda}
+                    sub={`Ø ${stats.avgKills} / ${stats.avgDeaths} / ${stats.avgAssists}`}
+                />
+                <StatCard
+                    label="CS pro Minute"
+                    value={stats.avgCsPerMinute}
+                    sub="über alle Spiele"
+                />
+                <StatCard
+                    label="Spiele"
+                    value={stats.games}
+                    sub={`${championCount} ${championCount === 1 ? 'Champion' : 'Champions'} gespielt`}
+                />
             </section>
-
+            
             <section>
                 <h2>Champions</h2>
                 <div className="table-box">
