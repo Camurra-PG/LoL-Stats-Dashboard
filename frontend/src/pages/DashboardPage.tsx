@@ -3,20 +3,13 @@ import { useSearchParams } from 'react-router'
 import type { PlayerMatch, PlayerStats } from '../types'
 import StatCard from '../components/StatCard'
 import ChampionTable from '../components/ChampionTable'
-
-// Hilfsfunktion: 1694 Sekunden → "28:14"
-function formatDuration(totalSeconds: number): string {
-    const minutes = Math.floor(totalSeconds / 60)
-    const seconds = totalSeconds % 60
-    return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
+import MatchList from '../components/MatchList'
 
 function DashboardPage() {
     const [searchParams] = useSearchParams()
     const gameName = searchParams.get('gameName') ?? ''
     const tagLine = searchParams.get('tagLine') ?? ''
 
-    // Drei Boxen
     const [stats, setStats] = useState<PlayerStats | null>(null)
     const [matches, setMatches] = useState<PlayerMatch[]>([])
     const [error, setError] = useState('')
@@ -125,22 +118,9 @@ function DashboardPage() {
                 />
             </section>
             
-                <ChampionTable champions={stats.champions} />
+            <ChampionTable champions={stats.champions} />
 
-            <section>
-                <h2>Letzte Spiele</h2>
-                <div className="match-list">
-                    {matches.map((match) => (
-                        <div key={match.matchId} className={`match-row ${match.win ? 'win' : 'loss'}`}>
-                            <span className="match-result">{match.win ? 'Sieg' : 'Niederlage'}</span>
-                            <span className="match-champ">{match.championName}</span>
-                            <span className="match-kda">{match.kills} / {match.deaths} / {match.assists}</span>
-                            <span className="match-meta">{match.csPerMinute} CS/min</span>
-                            <span className="match-meta">{formatDuration(match.gameDuration)}</span>
-                        </div>
-                    ))}
-                </div>
-            </section>
+            <MatchList matches={matches} />
         </main>
     )
 }
