@@ -4,6 +4,7 @@ import type { PlayerMatch, PlayerStats } from '../types'
 import StatCard from '../components/StatCard'
 import ChampionTable from '../components/ChampionTable'
 import MatchList from '../components/MatchList'
+import Filters from '../components/Filters'
 
 function DashboardPage() {
     const [searchParams] = useSearchParams()
@@ -33,6 +34,8 @@ function DashboardPage() {
                 setError('Spieler nicht gefunden')
                 return
             }
+            
+            
             if (!statsResponse.ok) {
                 setError('Fehler beim Laden')
                 return
@@ -74,27 +77,14 @@ function DashboardPage() {
                 <h1>{stats.gameName} #{stats.tagLine}</h1>
                 <p className="player-info">Letzte {stats.games} Spiele</p>
             </section>
-
-            <section className="filters">
-                <label>
-                    Spielmodus
-                    <select value={queueId} onChange={(e) => setQueueId(e.target.value)}>
-                        <option value="">Alle Modi</option>
-                        <option value="420">Solo/Duo</option>
-                        <option value="440">Flex</option>
-                        <option value="450">ARAM</option>
-                    </select>
-                </label>
-                <label>
-                    Anzahl Spiele
-                    <select value={count} onChange={(e) => setCount(e.target.value)}>
-                        <option value="5">5</option>
-                        <option value="10">10</option>
-                        <option value="20">20</option>
-                    </select>
-                </label>
-            </section>
-
+            
+            <Filters 
+                queueId={queueId} 
+                count={count} 
+                onQueueIdChange={setQueueId} 
+                onCountChange={setCount}
+            />
+            
             <section className="stat-cards">
                 <StatCard
                     label="Winrate"
