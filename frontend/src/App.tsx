@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import SearchPage from './pages/SearchPage'
 import DashboardPage from './pages/DashboardPage'
 function App() {

@@ -57,7 +57,7 @@ function SearchPage() {
 
                 {error && <p className="form-error">{error}</p>}
                 
-                <p classname="hint">Beispiel: Camurra#EUW</p>
+                <p className="hint">Beispiel: Camurra#EUW</p>
             </form>
         </main>
     )

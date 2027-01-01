@@ -2,23 +2,24 @@
     championName: string;
     games: number;
     wins: number;
-    loses: number;
+    losses: number;
+    winrate: number;
     winners: number;
     kda: number;
-    csPerMinutes: number;
+    csPerMinute: number;
 }
 export interface PlayerStats {
     gameName: string;
     tagLine: string;
     games: number;
     wins: number;
-    loses: number;
+    losses: number;
     winrate: number;
     avgKills: number;
     avgDeaths: number;
     avgAssists: number;
     kda: number;
-    avgCsPerMinutes: number;
+    avgCsPerMinute: number;
     champions: ChampionStats[];
 }
 export interface PlayerMatch {
@@ -33,6 +34,6 @@ export interface PlayerMatch {
     assists: number;
     win: boolean;
     cs: number;
-    csPerMinutes: number;
+    csPerMinute: number;
     kda: number;
 }
