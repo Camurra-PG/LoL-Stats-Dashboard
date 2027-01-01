@@ -2,6 +2,7 @@
 import { useSearchParams } from 'react-router'
 import type { PlayerMatch, PlayerStats } from '../types'
 import StatCard from '../components/StatCard'
+import ChampionTable from '../components/ChampionTable'
 
 // Hilfsfunktion: 1694 Sekunden → "28:14"
 function formatDuration(totalSeconds: number): string {
@@ -124,35 +125,7 @@ function DashboardPage() {
                 />
             </section>
             
-            <section>
-                <h2>Champions</h2>
-                <div className="table-box">
-                    <table>
-                        <thead>
-                        <tr>
-                            <th>Champion</th>
-                            <th>Spiele</th>
-                            <th>S / N</th>
-                            <th>Winrate</th>
-                            <th>KDA</th>
-                            <th>CS/Min</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {stats.champions.map((champ) => (
-                            <tr key={champ.championName}>
-                                <td>{champ.championName}</td>
-                                <td>{champ.games}</td>
-                                <td>{champ.wins} / {champ.losses}</td>
-                                <td>{champ.winrate} %</td>
-                                <td>{champ.kda}</td>
-                                <td>{champ.csPerMinute}</td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                <ChampionTable champions={stats.champions} />
 
             <section>
                 <h2>Letzte Spiele</h2>
