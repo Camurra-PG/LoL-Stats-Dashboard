@@ -486,3 +486,5 @@ match.json
 *.db
 *.db-shm
 *.db-wal
+
+src/LolStats/wwwroot/

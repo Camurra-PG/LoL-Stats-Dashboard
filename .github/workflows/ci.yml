@@ -43,3 +43,54 @@ jobs:
             echo "::error::Vulnerable packages found"
             exit 1
           fi
+
+  frontend:
+    name: Frontend Lint and Build
+    runs-on: ubuntu-latest
+
+    # Alle "run"-Befehle in diesem Job laufen im Ordner frontend
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      # 1. Den Code auschecken
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # 2. Node.js installieren (mit Cache für npm-Pakete)
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      # 3. Pakete exakt laut package-lock.json installieren
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Code-Stil und typische Fehler prüfen
+      - name: Lint
+        run: npm run lint
+
+      # 5. TypeScript prüfen und bauen
+      - name: Build
+        run: npm run build
+
+      # 6. Auf Pakete mit bekannten Sicherheitslücken prüfen
+      - name: Check for vulnerable packages
+        run: npm audit --audit-level=high
+
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    # Startet erst, wenn Backend und Frontend grün sind
+    needs: [ build, frontend ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build Docker image
+        run: docker build -t lolstats .
