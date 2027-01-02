@@ -19,6 +19,11 @@ builder.Services.AddHttpClient<IRiotApiClient, RiotApiClient>(client =>
     client.DefaultRequestHeaders.Add("X-Riot-Token", riotApiKey);
 });
 
+builder.Services.AddHttpClient<IRiotLeagueClient, RiotLeagueClient>(client =>
+{
+    client.BaseAddress = new Uri("https://euw1.api.riotgames.com/");
+    client.DefaultRequestHeaders.Add("X-Riot-Token", riotApiKey);
+});
 builder.Services.AddDbContext<LolStatsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("LolStats")));
 
