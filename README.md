@@ -272,7 +272,7 @@ npm run build   # TypeScript type check + production build
 | ✅ | **Stage 5b** | Unit tests (xUnit, test doubles, in-memory SQLite) |
 | ✅ | **Stage 5c** | Integration tests for all API endpoints (WebApplicationFactory) |
 | ✅ | **Stage 6a** | Migrate the frontend to React + TypeScript |
-| ⬜ | **Stage 6b** | Ranked info: tier, division, LP, season wins/losses and winrate |
+| 🚧 | **Stage 6b** | Ranked info: tier, division, LP, season wins/losses and winrate |
 | ⬜ | **Stage 7a** | Better error handling (expired API key, rate limits) |
 | ⬜ | **Stage 7b** | Charts and matchup statistics |
 | ⬜ | **Stage 7c** | Deployment / CD |
