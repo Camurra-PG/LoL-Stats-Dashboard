@@ -4,7 +4,7 @@
 
 A full-stack web application that fetches League of Legends match data from the official Riot Games API, caches it in a local database and turns it into personal statistics such as winrate, KDA, CS per minute and performance per champion, shown in a filterable dashboard.
 
-This is a learning project built to practice **C# / ASP.NET Core**, **object-oriented design**, **REST APIs**, **Entity Framework Core**, **automated testing**, **HTML, CSS and JavaScript** and **Docker**.
+This is a learning project built to practice **C# / ASP.NET Core**, **object-oriented design**, **REST APIs**, **Entity Framework Core**, **automated testing**, **React with TypeScript**, **Docker** and **CI with GitHub Actions**.
 
 ![Dashboard](docs/dashboard.png)
 
@@ -24,11 +24,15 @@ This is a learning project built to practice **C# / ASP.NET Core**, **object-ori
 - Interactive API documentation with Swagger UI
 
 **Frontend**
+- Single-page application built with **React + TypeScript** and Vite
+- Client-side routing with React Router: search page and dashboard (`/dashboard?gameName=...&tagLine=...`)
 - Search page for a Riot ID with input validation
 - Dashboard with stat cards (winrate, KDA, CS per minute, games)
 - Champion table and recent match list with win/loss highlighting
-- Filters for game mode and number of games – the dashboard reloads without a page refresh
-- Built with plain HTML, CSS and JavaScript (no framework), served directly by ASP.NET Core
+- Filters for game mode and number of games – the data reloads automatically when a filter changes
+- Split into reusable components (`StatCard`, `ChampionTable`, `MatchList`, `Filters`) with typed props
+- Typed API responses (`types.ts`) – TypeScript checks every access to the API data at build time
+- The production build is served by ASP.NET Core from `wwwroot`, with a fallback to `index.html` so that routes like `/dashboard` also work after a page reload
 
 **Testing**
 - Unit tests with xUnit for the statistics logic, the Riot API client and both services
@@ -37,8 +41,11 @@ This is a learning project built to practice **C# / ASP.NET Core**, **object-ori
 - Integration tests with `WebApplicationFactory` for every API endpoint: the whole app is started in memory and called with real HTTP requests (200, 404, query parameters)
 
 **DevOps**
-- Docker image with a multi-stage build
-- CI pipeline with GitHub Actions: build, all tests and a vulnerable-package check on every push and pull request
+- Docker image with a three-stage build: Node builds the frontend, the .NET SDK builds the backend, and only the ASP.NET runtime ends up in the final image
+- CI pipeline with GitHub Actions on every push and pull request, with three jobs:
+  - **Backend:** build, all tests and a vulnerable-package check
+  - **Frontend:** lint (ESLint), type check and build, `npm audit`
+  - **Docker:** builds the image once backend and frontend are green
 
 ---
 
@@ -49,19 +56,19 @@ This is a learning project built to practice **C# / ASP.NET Core**, **object-ori
 | Backend | C#, ASP.NET Core Web API (.NET 10) |
 | Database | SQLite with Entity Framework Core 10 |
 | External API | [Riot Games API](https://developer.riotgames.com/) (account-v1, match-v5) |
-| Frontend | HTML, CSS, JavaScript (Fetch API, DOM) |
+| Frontend | React 19, TypeScript, React Router, Vite, CSS |
 | API documentation | OpenAPI + Swagger UI |
-| Testing | xUnit, ASP.NET Core `WebApplicationFactory`, SQLite in-memory |
+| Testing | xUnit, ASP.NET Core `WebApplicationFactory`, SQLite in-memory, ESLint |
 | Container | Docker |
 | CI | GitHub Actions |
-| Tools | JetBrains Rider, Git, Postman, Docker Desktop |
+| Tools | JetBrains Rider, Node.js / npm, Git, Postman, Docker Desktop |
 
 ---
 
 ## Architecture
 
 ```
-Browser: index.html / dashboard.html  (wwwroot – HTML, CSS, JS)
+Browser: React SPA  (SearchPage, DashboardPage + components)
         │  fetch() – HTTP / JSON
         ▼
 Controllers         PlayersController, MatchesController
@@ -77,7 +84,8 @@ MatchService        caching logic: load from DB, fetch only missing matches
         └──► LolStatsDbContext  ──►  SQLite (lolstats.db)
 ```
 
-- **Frontend** (`wwwroot`) is served as static files by the same ASP.NET Core app, so frontend and API share one origin (no CORS needed).
+- **Frontend** (`frontend/`) is a React + TypeScript app. `npm run build` compiles it into static files in `wwwroot`, which are served by the same ASP.NET Core app, so frontend and API share one origin (no CORS needed). Unknown URLs fall back to `index.html`, where React Router picks the right page.
+- **Pages** (`DashboardPage`) hold the state and load the data; **components** only display what they receive as props and report changes back through callback props (e.g. `Filters`).
 - **Controllers** handle incoming HTTP requests and return HTTP responses.
 - **PlayerStatsService** extracts the requested player from each match and aggregates the statistics (overall and per champion).
 - **MatchService** implements the caching: it asks Riot for the latest match IDs, checks which ones are already stored and only fetches the missing ones. Concurrent requests that try to store the same match are handled gracefully.
@@ -131,7 +139,7 @@ You need a Riot Games **development API key** from the [Riot Developer Portal](h
 
 ### Option A: Run with Docker
 
-Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/). No .NET installation needed.
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/). No .NET or Node.js installation needed – the image builds the frontend and the backend itself.
 
 ```bash
 # 1. Clone the repository
@@ -151,23 +159,45 @@ Open `http://localhost:8080` and search for a Riot ID.
 
 ### Option B: Run locally with .NET
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Node.js](https://nodejs.org/) 22 or newer.
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/Camurra-PG/LoL-Stats-Dashboard.git
-cd LoL-Stats-Dashboard/src/LolStats
+cd LoL-Stats-Dashboard
 
-# 2. Store your Riot API key (never commit it!)
+# 2. Build the frontend into src/LolStats/wwwroot
+cd frontend
+npm ci
+npm run build
+
+# 3. Store your Riot API key (never commit it!)
+cd ../src/LolStats
 dotnet user-secrets set "Riot:ApiKey" "RGAPI-your-key-here"
 
-# 3. Run the application (the database is created automatically)
+# 4. Run the application (the database is created automatically)
 dotnet run
 ```
 
 - **Dashboard:** `http://localhost:5248`
 - **Swagger UI:** `http://localhost:5248/swagger` – browse and try out all endpoints
 - **Example requests:** `src/LolStats/LolStats.http`
+
+### Frontend development
+
+For working on the frontend, run the Vite dev server next to the backend. It reloads the page instantly on every change and forwards all `/api` requests to the backend.
+
+```bash
+# Terminal 1 – backend
+cd src/LolStats
+dotnet run
+
+# Terminal 2 – frontend
+cd frontend
+npm run dev
+```
+
+Open `http://localhost:5173`. The dev server does not check types – run `npm run build` (or `npm run lint`) to find TypeScript and lint errors before pushing.
 
 ### Running the tests
 
@@ -179,14 +209,29 @@ dotnet test
 
 No Riot API key or local database is needed – the tests replace the Riot API with a fake and use their own temporary databases.
 
+Frontend checks (from the `frontend` folder):
+
+```bash
+npm run lint    # ESLint
+npm run build   # TypeScript type check + production build
+```
+
 ---
 
 ## Project Structure
 
 ```
-├── Dockerfile          Multi-stage Docker build
+├── Dockerfile          Multi-stage Docker build (frontend, backend, runtime)
 ├── .dockerignore
 ├── .github/workflows/  CI pipeline
+├── frontend/           React + TypeScript app (Vite)
+│   ├── src/
+│   │   ├── pages/      SearchPage, DashboardPage
+│   │   ├── components/ StatCard, ChampionTable, MatchList, Filters
+│   │   ├── types.ts    TypeScript types for the API responses
+│   │   ├── App.tsx     Layout and routes
+│   │   └── main.tsx    Entry point
+│   └── vite.config.ts  Dev server proxy and build output (wwwroot)
 ├── tests/LolStats.Tests/
 │   ├── Clients/        RiotApiClient tests with a fake HttpMessageHandler
 │   ├── Services/       StatsCalculator, MatchService and PlayerStatsService tests
@@ -200,7 +245,7 @@ No Riot API key or local database is needed – the tests replace the Riot API w
     ├── Migrations/     EF Core database migrations
     ├── Models/         Entities (database tables)
     ├── Services/       MatchService (caching), PlayerStatsService (statistics)
-    ├── wwwroot/        Frontend: index.html, dashboard.html, css/, js/
+    ├── wwwroot/        Generated frontend build (not in Git)
     ├── Program.cs      App configuration and dependency injection
     └── LolStats.http   Example HTTP requests
 ```
@@ -226,7 +271,7 @@ No Riot API key or local database is needed – the tests replace the Riot API w
 | ✅ | **Stage 5a** | Docker image (multi-stage build) |
 | ✅ | **Stage 5b** | Unit tests (xUnit, test doubles, in-memory SQLite) |
 | ✅ | **Stage 5c** | Integration tests for all API endpoints (WebApplicationFactory) |
-| ⬜ | **Stage 6a** | Migrate the frontend to React + TypeScript |
+| ✅ | **Stage 6a** | Migrate the frontend to React + TypeScript |
 | ⬜ | **Stage 6b** | Ranked info: tier, division, LP, season wins/losses and winrate |
 | ⬜ | **Stage 7a** | Better error handling (expired API key, rate limits) |
 | ⬜ | **Stage 7b** | Charts and matchup statistics |
