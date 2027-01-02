@@ -21,6 +21,15 @@ public class StatsCalculator
         return Math.Round((double)(kills + assists) / Math.Max(deaths, 1), 2);
     }
 
+    public static double CalculateWinrate(int wins, int games)
+    {
+        if (games == 0)
+        {
+            return 0.0;
+        }
+        return Math.Round((double)wins / games * 100, 2);
+    }
+
     public static double CalculateCsPerMinute(int cs, int gameDurationSeconds) 
     {
         if (gameDurationSeconds == 0)
@@ -50,7 +59,7 @@ public class StatsCalculator
             Games: games,
             Wins: wins,
             Losses: games - wins,
-            Winrate: Math.Round((double)wins / games * 100, 2),
+            Winrate: CalculateWinrate(wins, games),
             AvgKills: Math.Round((double)totalKills / games, 2),
             AvgDeaths: Math.Round((double)totalDeaths / games, 2),
             AvgAssists: Math.Round((double)totalAssists / games, 2),
